@@ -12,10 +12,12 @@ const allCopy = () => [NX.enroll.name, NX.enroll.cond, NX.enroll.lead, NX.enroll
   ...Object.values(NX.ability).flatMap((v) => [v.b1, v.even]), ...Object.values(NX.career)];
 
 test('定稿文案：正式入學主卡、傳給官方 LINE、一對一諮詢、定位說明', () => {
-  assert.deepEqual([NX.enroll.name, NX.enroll.cond, NX.enroll.lead, NX.enroll.btn], ['正式入學', '累積儲值 10 萬', '想更全面地解決問題，歡迎成為學院的一份子。', '開始入學']);
-  assert.equal(NX.share.text, '可以把測驗結果分享給官方 LINE，校長會親自為學姐在之後的學習旅程做更深入的規劃。');
+  assert.deepEqual([NX.enroll.name, NX.enroll.cond, NX.enroll.lead, NX.enroll.btn], ['正式入學', undefined, '想有系統地持續成長，歡迎妳成為學院的一份子。', '開始入學']);
+  assert.equal(NX.share.text, '可以把測驗結果傳給官方 LINE，作為學姐之後安排個人進修的參考。');
+  assert.doesNotMatch(NX.share.text, /校長會親自/);
+  assert.deepEqual([NX.member.t, NX.member.link], ['已是學姐？', '前往學員專區']);
   assert.equal(NX.share.btn, '把結果傳給官方 LINE');
-  assert.deepEqual([NX.consult.name, NX.consult.cond, NX.consult.cue], ['一對一諮詢', '至尊以上', '想處理更深層、困擾已久的問題']);
+  assert.deepEqual([NX.consult.name, NX.consult.cond, NX.consult.cue], ['一對一諮詢', '至尊以上', '想為下一階段的成長做更深入的規劃']);
   assert.equal(NX.b2, '測驗結果是一份起點參考；更完整的了解，會在上課和諮詢裡慢慢展開。');
   assert.deepEqual(NX.light.map((o) => [o.name, o.sheet, o.tab || '']), [['先逛逛', 'follow', ''], ['先體驗', 'study', 'sampler']]);
 });

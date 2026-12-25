@@ -15,20 +15,20 @@
      能力健檢＝七軸金線長成雷達、落定後以 FLIP 平移成結果頁的雷達；職涯定位＝六枚角色印記繞錶圈轉動、收攏、金印落定、結果頁分段浮上
      點畫面／Enter／空白鍵略過（前 220ms 不受理）；Esc 照常關閉測驗；減少動態改為「結果出爐」0.6s 淡入淡出；規格見 mockup_v13/reveal/motion.md
    - 音效：選答案＝珍珠落座、翻題＝紙頁翻動、揭曉＝rv* 子音軌（同一個音訊時鐘讀數一次排程）；事件：每題作答進度、完成與結果、quiz.reveal／quiz.reveal_skip（view） */
-import { $, $$, reduced, setInert, esc } from './core.js?v=20261225b';
-import { sfx, clock, hushCd, hushRv, buzzOf, vibrate, RV_HZ, RV_SPIN_HZ, RV_LAND_HZ } from './sound.js?v=20261225b';
-import { track } from './track.js?v=20261225b';
-import { submitResult, onResults, session, onResultState, resultState, retryResults } from './auth.js?v=20261225b';
+import { $, $$, reduced, setInert, esc } from './core.js?v=20261225c';
+import { sfx, clock, hushCd, hushRv, buzzOf, vibrate, RV_HZ, RV_SPIN_HZ, RV_LAND_HZ } from './sound.js?v=20261225c';
+import { track } from './track.js?v=20261225c';
+import { submitResult, onResults, session, onResultState, resultState, retryResults } from './auth.js?v=20261225c';
 import {
   ABILITIES, ABILITY_QUESTIONS, ABILITY_TEXT, scoreAbility,
   ROLES, ROLE_CODE, ROLE_TEXT, CAREER_QUESTIONS, scoreCareer,
-} from './quizdata.js?v=20261225b';
-import { NX, OA_URL, bridge, shareUrl } from './nextstep.js?v=20261225b';
-import { mark, SUB } from './marks.js?v=20261225b';
+} from './quizdata.js?v=20261225c';
+import { NX, OA_URL, bridge, shareUrl } from './nextstep.js?v=20261225c';
+import { mark, SUB } from './marks.js?v=20261225c';
 
 export { OA_URL };
 export const STORE_KEY = 'grace.quiz.v1';
-const SIGNIN = 'https://www.graceschool.com.tw/member/signin';
+const SIGNIN = 'https://www.graceschool.com.tw/web/member/login.jsp';
 const NOTE = '本結果為自我探索參考，非正式心理測驗。';
 /* 下一步各去向：sheet＝首頁卡片、tab＝前往上課的分頁 */
 export const NEXT_DEST = { enroll: ['study', 'academy'], consult: ['consult', ''], browse: ['follow', ''], try: ['study', 'sampler'] };
@@ -338,18 +338,20 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
     return `<section class="nx" aria-labelledby="qz-end">
       <h4 id="qz-end">下一步</h4>
       <div class="nx-bridge"><p class="b1">${b1}</p><p class="b2">${esc(NX.b2)}</p></div>
-      <div class="nx-pick">
-        <div class="nx-top"><span class="nx-ic">${ic(E.icon)}</span><h5 class="nx-name">${esc(E.name)}<span class="lv-tag nx-cond">${esc(E.cond)}</span></h5></div>
+      <div class="tp-slot"><i class="tp-slit" aria-hidden="true"></i><div class="tp-mouth"><div class="nx-pick tp-ticket">
+        <span class="tp-stamp" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg><i class="tp-ink"></i></span>
+        <div class="nx-top"><span class="nx-ic">${ic(E.icon)}</span><h5 class="nx-name">${esc(E.name)}${E.cond ? `<span class="lv-tag nx-cond">${esc(E.cond)}</span>` : ''}<span class="tp-shine" aria-hidden="true"><span class="tp-band"><span class="tp-gl">${esc(E.name)}</span></span></span></h5></div>
         <p class="nx-lead">${esc(E.lead)}</p>
+        <i class="tp-pfh" aria-hidden="true"></i>
         <button class="cta cta-main gl gl-ink" type="button" data-act="go" data-dest="enroll" data-ev="quiz.enroll"><span>${esc(E.btn)}</span><span class="go">${ic('i-arrow')}</span></button>
-      </div>
+      </div></div></div>
       <div class="nx-share">
         <p class="nx-val">${esc(SH.text)}</p>
         <button class="cta cta-sub gl gl-clear cta-add" type="button" data-act="share" data-ev="quiz.share_line" data-href="${esc(shareUrl(kind, r, r.at))}"><span class="lbl-l"><span class="lead-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-linef"/></svg></span><span class="lbl">${esc(SH.btn)}</span></span><span class="go">${ic('i-ext')}</span></button>
       </div>
-      <button class="nx-row gl gl-clear" type="button" data-act="go" data-dest="consult" data-ev="quiz.go.consult"><span class="nx-ic">${ic(C.icon)}</span>
+      <button class="nx-row tp-row gl gl-clear" type="button" data-act="go" data-dest="consult" data-ev="quiz.go.consult"><span class="nx-ic">${ic(C.icon)}</span>
         <span class="nx-t"><span class="nx-name">${esc(C.name)}<span class="lv-tag nx-cond">${esc(C.cond)}</span></span><span class="nx-cue">${esc(C.cue)}</span></span>
-        <span class="bead mini round">${ic('i-arrow')}</span></button>
+        <i class="tp-pfv" aria-hidden="true"></i><span class="bead mini round">${ic('i-arrow')}</span></button>
       <div class="nx-light"><p class="nx-lh" id="qz-light">${esc(NX.lightHead)}</p>
         <div class="nx-lrow" role="group" aria-labelledby="qz-light">${NX.light.map((o) => `<button class="nx-l" type="button" data-act="go" data-dest="${o.id}" data-ev="quiz.go.${o.id}"><span class="nx-li">${ic(o.icon)}</span><span class="nx-t"><span class="nx-ln">${esc(o.name)}</span><span class="nx-cue">${esc(o.cue)}</span></span>${ic('i-arrow')}</button>`).join('')}</div>
       </div>

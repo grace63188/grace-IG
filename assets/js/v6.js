@@ -5,16 +5,17 @@
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261225b';
-import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261225b';
-import { initQuiz } from './quiz.js?v=20261225b';
-import { initTickets } from './ticket.js?v=20261225b';
-import { loadConfig } from './config.js?v=20261225b';
-import { initSound, sfx } from './sound.js?v=20261225b';
-import { initTracking, track } from './track.js?v=20261225b';
-import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261225b';
-import { initGate, errText } from './gate.js?v=20261225b';
-import { initIntro } from './intro.js?v=20261225b';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261225c';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261225c';
+import { initQuiz } from './quiz.js?v=20261225c';
+import { initTickets } from './ticket.js?v=20261225c';
+import { loadConfig } from './config.js?v=20261225c';
+import { initSound, sfx } from './sound.js?v=20261225c';
+import { initTracking, track } from './track.js?v=20261225c';
+import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261225c';
+import { initGate, errText } from './gate.js?v=20261225c';
+import { initIntro } from './intro.js?v=20261225c';
+import { initEnroll } from './enroll.js?v=20261225c';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -148,14 +149,11 @@ function initTabs() {
 function paintConsult(c) {
   if (!c || !Array.isArray(c.groups)) return;
   const unit = c.unit || '30 分鐘';
-  let n = 0;
   $('#acc').innerHTML = c.groups.map((g, gi) => {
-    n += g.items.length;
-    return `<details data-ev-toggle="consult.group.${esc(g.id || gi)}"><summary>${esc(g.key)}<span class="n">${g.items.length} 項</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></summary><ul>${
+    return `<details data-ev-toggle="consult.group.${esc(g.id || gi)}"><summary>${esc(g.key)}<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></summary><ul>${
       g.items.map((it) => `<li><b>${esc(it.name)}</b><span class="p en"><em>NT$</em>${esc(it.price)}<small>／${esc(it.unit || unit)}</small></span><span class="d">${esc(it.desc)}</span></li>`).join('')
     }</ul></details>`;
   }).join('');
-  $('#c-count').textContent = `${n} 項`;
 }
 
 /* ---------- 錶盤（沿用 v5） ---------- */
@@ -357,6 +355,7 @@ async function start() {
   initIntro({ prepare: () => { closeSheet(true); const q = $('#quiz'); if (q && !q.hidden) $('#qz-close').click(); } });
   initSheets();
   initTabs();
+  initEnroll();
   initHome();
   let gate = null;
   /* 測驗結果頁「下一步」：關閉測驗後開卡（sheet＝卡片、tab＝前往上課的分頁）；焦點回來時落在該卡的入口鍵 */

@@ -9,15 +9,15 @@ export const OA_MSG = `https://line.me/R/oaMessage/${OA_ID}/?`;
 export const SHARE_MAX = 1000;                                  /* 編碼後訊息長度上限（字元） */
 
 export const NX = {
-  enroll: { name: '正式入學', cond: '累積儲值 10 萬', icon: 'i-cap', lead: '想更全面地解決問題，歡迎成為學院的一份子。', btn: '開始入學' },
-  share: { text: '可以把測驗結果分享給官方 LINE，校長會親自為學姐在之後的學習旅程做更深入的規劃。', btn: '把結果傳給官方 LINE' },
-  consult: { name: '一對一諮詢', cond: '至尊以上', icon: 'i-chat', cue: '想處理更深層、困擾已久的問題' },
+  enroll: { name: '正式入學', icon: 'i-cap', lead: '想有系統地持續成長，歡迎妳成為學院的一份子。', btn: '開始入學' },
+  share: { text: '可以把測驗結果傳給官方 LINE，作為學姐之後安排個人進修的參考。', btn: '把結果傳給官方 LINE' },
+  consult: { name: '一對一諮詢', cond: '至尊以上', icon: 'i-chat', cue: '想為下一階段的成長做更深入的規劃' },
   light: [
     { id: 'browse', name: '先逛逛', cue: '免費內容頻道', icon: 'i-signal', sheet: 'follow' },
     { id: 'try', name: '先體驗', cue: 'Sampler 課程', icon: 'i-tap', sheet: 'study', tab: 'sampler' },
   ],
   lightHead: '還想多看看',
-  member: { t: '已是學姐？', link: '到學員後台申請個人進修' },
+  member: { t: '已是學姐？', link: '前往學員專區' },
   b2: '測驗結果是一份起點參考；更完整的了解，會在上課和諮詢裡慢慢展開。',
   /* 能力健檢：{X}＝最需補強；七項分數相同用 even */
   ability: {

@@ -229,7 +229,6 @@ html:not(.js) [data-fill]{display:none!important}
    一對一諮詢：分組鍵＋旋鈕｜讀數＋諮詢時間｜預約條件｜預約流程
    --------------------------------------------------------- */
 .consult{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "items" "dial" "text" "side" "flows";gap:22px}
-.c-count{font-size:13px;font-weight:500;letter-spacing:.14em;color:var(--mute);font-variant-numeric:tabular-nums}
 
 .tickets{display:flex;flex-direction:column;gap:18px;padding-top:4px}
 .tk-wrap{position:relative;filter:drop-shadow(6px 8px 9px rgba(140,140,136,.55)) drop-shadow(-6px -6px 9px rgba(255,255,255,.9))}

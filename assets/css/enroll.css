@@ -1,0 +1,187 @@
+/* 入學與諮詢步驟：票根路徑（沿用近期場次的票根語彙——銅箔黑曜首張、霧面其餘、半圓缺口＋點狀撕線）
+   測驗結果「正式入學」主卡：出票口印出、撕線、銅色印章、標題光掃 */
+:root{--slate:#45526B;--cu:#A85B3C;--cu-hi:#F0C3A6;--cu-lo:#5E2F1C}
+.tp-path{width:100%;margin:2px 0 4px;list-style:none}
+#s-consult .tp-path{margin-top:6px}
+/* 按壓：輕壓＋果凍回彈 */
+.is-jelly{animation:tp-jelly 460ms cubic-bezier(.3,1.6,.5,1)}
+@keyframes tp-jelly{0%{transform:scale(.95,.95)}35%{transform:scale(1.03,.97)}60%{transform:scale(.99,1.02)}100%{transform:none}}
+/* 存根：連結基底 */
+.tp-stub{white-space:nowrap;text-decoration:none;font-size:12.5px;font-weight:500;letter-spacing:.06em;line-height:1}
+.tp-path,.tp-slot{--spring:cubic-bezier(.34,1.56,.64,1);--settle:cubic-bezier(.22,1,.36,1)}
+.tp-path{display:flex;flex-direction:column;gap:14px;padding:0;perspective:900px}
+.tp-tk{position:relative;--stub:84px;--r:16px;--tile:#E3E3E0;--dot:rgba(69,82,107,.42);transform-origin:50% 0;perspective:700px}
+.tp-foil{display:block;border-radius:var(--r);background:var(--matte);box-shadow:var(--matte-lift);transition:transform 520ms var(--spring)}
+.tp-in{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 12px var(--stub);align-items:stretch;min-height:66px;border-radius:var(--r)}
+.tp-tk.is-plain .tp-in{grid-template-columns:minmax(0,1fr)}
+.tp-main,.tp-pfv,.tp-stub{position:relative;z-index:1}
+.tp-main{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:12px;padding:12px 4px 12px 14px}
+.tp-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tp-n{font-size:15.5px;font-weight:500;letter-spacing:.1em;color:var(--ink);line-height:1.35}
+.tp-s{font-size:12px;letter-spacing:.04em;color:var(--ink-3);line-height:1.45;overflow-wrap:anywhere;text-wrap:balance}
+.tp-s .en{font-size:12.5px;color:var(--slate);font-weight:500}
+
+/* 光層：聚光、極光、顆粒（只在票面內，不影響缺口） */
+.tp-lux{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.tp-spot{position:absolute;left:0;top:0;width:180px;height:180px;border-radius:50%;opacity:0;transition:opacity 260ms var(--ease-out);
+  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,.25) 38%,transparent 66%)}
+.tp-tk.is-lit .tp-spot{opacity:1}
+
+/* 翻牌號碼：每格上下半片，中央鉸線 */
+.tp-no{position:relative;display:block;width:34px;height:28px;border-radius:7px;background:var(--tile);color:var(--cu);
+  font-size:17px;font-weight:400;line-height:28px;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-align:center}
+.tp-no::after{content:"";position:absolute;inset:0;z-index:20;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,transparent calc(50% - .5px),rgba(0,0,0,.16) calc(50% - .5px),rgba(0,0,0,.16) calc(50% + .5px),rgba(255,255,255,.5) calc(50% + .5px),transparent calc(50% + 1.5px));
+  box-shadow:inset 1px 1.5px 3px rgba(140,140,136,.5),inset -1px -1px 2px rgba(255,255,255,.8)}
+.tp-fl{position:absolute;inset:0;display:block;border-radius:inherit;background:var(--tile);backface-visibility:hidden;transform-origin:50% 50%}
+.tp-ft{clip-path:inset(0 0 50% 0);z-index:calc(10 - var(--k))}
+.tp-fb{clip-path:inset(50% 0 0 0);z-index:calc(1 + var(--k))}
+.tp-tmp{display:none}
+
+/* 直向撕線：逐孔打出；上下半圓缺口 */
+.tp-pfv{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:12px;padding:10px 0}
+.tp-d{display:block;width:2.4px;height:2.4px;border-radius:50%;background:var(--dot)}
+.tp-pfv::before,.tp-pfv::after{content:"";position:absolute;left:0;width:12px;height:12px;border-radius:50%;background:var(--clay);box-shadow:inset 1px 1px 2px rgba(140,140,136,.55)}
+.tp-pfv::before{top:-6px}.tp-pfv::after{bottom:-6px}
+/* 票與票之間的連接孔 */
+.tp-cn{position:absolute;left:31px;top:100%;height:14px;width:3px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.tp-cn .tp-d{background:rgba(168,91,60,.6)}
+
+/* 存根＝直達連結；磁吸內容；撕下時存根自成一片 */
+.tp-stub{display:flex;align-items:center;justify-content:center;padding:8px 6px;border-radius:0 var(--r) var(--r) 0;color:var(--slate);transform-origin:0 0;outline-offset:-4px}
+.tp-mag{display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform 320ms var(--spring)}
+.tp-k{font-size:10.5px;letter-spacing:.28em;padding-left:.28em;color:var(--ink-3)}
+.tp-g{font-size:13px;font-weight:500;letter-spacing:.08em;color:var(--slate);text-align:center;line-height:1.25}
+.tp-stub:focus-visible{outline:2px solid var(--slate)}
+.tp-tk.is-crack .tp-stub,.tp-tk.is-torn .tp-stub{background:var(--matte);box-shadow:inset 1px 0 0 rgba(255,255,255,.6)}
+.tp-tk.is-crack .tp-stub{transform:rotate(-2.2deg) translate(1.5px,0);filter:drop-shadow(2px 3px 3px rgba(120,120,116,.35));transition:transform 140ms var(--ease-out),filter 140ms}
+.tp-tk.is-torn .tp-stub{animation:tp-tear 980ms var(--settle) both}
+@keyframes tp-tear{
+  0%{transform:rotate(-2.2deg) translate(1.5px,0);filter:drop-shadow(2px 3px 3px rgba(120,120,116,.35))}
+  26%{transform:rotate(-9deg) translate(10px,5px);filter:drop-shadow(5px 8px 7px rgba(120,120,116,.45))}
+  58%{transform:rotate(-8deg) translate(9px,4px);filter:drop-shadow(5px 8px 7px rgba(120,120,116,.45))}
+  100%{transform:none;filter:drop-shadow(0 0 0 rgba(120,120,116,0))}}
+
+/* 首張：銅箔邊＋黑曜本體＋極光＋顆粒 */
+.tp-tk.is-first{--tile:#1A1B22;--dot:rgba(240,195,166,.62)}
+.tp-tk.is-first .tp-foil{position:relative;isolation:isolate;overflow-x:clip;padding:1.5px;
+  background:linear-gradient(140deg,var(--cu-lo) 0%,var(--cu) 28%,var(--cu-hi) 47%,var(--cu) 63%,#6B3520 100%);
+  box-shadow:0 12px 22px -12px rgba(94,47,28,.75),0 2px 5px rgba(12,12,18,.22),-4px -4px 10px rgba(255,255,255,.8)}
+.tp-tk.is-first .tp-foil::after{content:"";position:absolute;z-index:3;inset:-10% -40%;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(102deg,transparent 42%,rgba(255,222,200,.06) 46%,rgba(255,236,220,.42) 50%,rgba(255,222,200,.06) 54%,transparent 58%);transform:translateX(-45%)}
+.tp-tk.is-first .tp-in{border-radius:calc(var(--r) - 1.5px);background:var(--obs-glow),var(--obs-body);background-color:#14151B;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -4px 8px rgba(0,0,0,.5)}
+.tp-tk.is-first .tp-lux::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.tp-au{position:absolute;left:-30%;top:-90%;width:90%;height:280%;border-radius:50%;opacity:.4;
+  background:radial-gradient(closest-side,rgba(168,91,60,.55),rgba(168,91,60,.12) 55%,transparent)}
+.tp-au2{left:45%;top:-60%;width:80%;background:radial-gradient(closest-side,rgba(96,108,168,.55),rgba(96,108,168,.1) 55%,transparent)}
+.tp-tk.is-first .tp-spot{background:radial-gradient(circle,rgba(255,226,206,.32),rgba(240,195,166,.1) 40%,transparent 66%);mix-blend-mode:screen}
+.tp-tk.is-first .tp-no{color:var(--cu-hi)}
+.tp-tk.is-first .tp-no::after{background:linear-gradient(180deg,transparent calc(50% - .5px),rgba(0,0,0,.6) calc(50% - .5px),rgba(0,0,0,.6) calc(50% + .5px),rgba(255,255,255,.08) calc(50% + .5px),transparent calc(50% + 1.5px));
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6),inset 0 -1px 0 rgba(150,164,220,.18)}
+.tp-tk.is-first .tp-n{color:var(--obs-ink)}
+.tp-tk.is-first .tp-s{color:var(--obs-mute)}
+.tp-tk.is-first .tp-s .en{color:var(--obs-gold)}
+.tp-tk.is-first .tp-pfv::before,.tp-tk.is-first .tp-pfv::after{box-shadow:inset 0 -1px 1px rgba(168,91,60,.7)}
+.tp-tk.is-first .tp-pfv::before{top:-7.5px}.tp-tk.is-first .tp-pfv::after{bottom:-7.5px}
+.tp-tk.is-first .tp-k{color:var(--cu-hi)}
+.tp-tk.is-first .tp-g{background:var(--gold-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tp-tk.is-first .tp-stub:focus-visible{outline-color:var(--obs-gold)}
+.tp-tk.is-first.is-crack .tp-stub,.tp-tk.is-first.is-torn .tp-stub{background:radial-gradient(120% 110% at 60% 120%,rgba(96,108,168,.3),transparent 60%),var(--obs-body);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+
+/* 主卡按鈕：圓點磁吸 */
+.tp-ticket .cta-main .go{transition:transform 320ms var(--spring)}
+
+
+/* 結果主卡：出票口印出、印章落下、標題光掃 */
+.tp-slot{position:relative;display:flex;flex-direction:column}
+.tp-slit{position:relative;z-index:2;display:block;height:8px;margin:0 -6px;border-radius:999px;background:linear-gradient(180deg,#05060A,#1E2029);
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.85),inset 0 -1px 0 rgba(240,195,166,.45),0 1px 0 rgba(255,255,255,.9),-2px -2px 6px rgba(255,255,255,.8)}
+.tp-mouth{margin-top:-4px;clip-path:inset(0 -40px -60px -40px)}
+.nx-pick.tp-ticket{position:relative;border-radius:4px 4px 22px 22px;background:var(--clay-hi);
+  box-shadow:inset 0 0 0 1.5px rgba(168,91,60,.5),var(--up)}
+.tp-ticket .nx-top{padding-top:4px}
+.tp-ticket .nx-name{position:relative}
+.tp-shine{position:absolute;left:0;top:0;bottom:0;width:max-content;overflow:hidden;pointer-events:none}
+.tp-band{display:block;height:100%;transform:translateX(-101%);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent)}
+.tp-gl{display:flex;align-items:center;height:100%;white-space:nowrap;transform:translateX(101%);
+  background:linear-gradient(90deg,#7A4A26,#E9B892 45%,#FFF1E2 50%,#E9B892 55%,#7A4A26);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tp-stamp{position:absolute;z-index:2;top:14px;right:14px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--cu);
+  transform:rotate(-14deg);mix-blend-mode:multiply;
+  box-shadow:inset 0 0 0 1.75px rgba(168,91,60,.8),inset 0 0 0 5px rgba(168,91,60,.1),inset 0 0 0 6.25px rgba(168,91,60,.45)}
+.tp-stamp svg{width:22px;height:22px;stroke-width:2.2}
+.tp-ink{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1.5px rgba(168,91,60,.5);opacity:0}
+.tp-pfh{position:relative;display:block;height:12px;margin:0 -16px;transform-origin:0 50%;
+  background:radial-gradient(circle 1.1px at 50% 50%,rgba(168,91,60,.55) 90%,transparent 100%) 0 50%/6px 4px repeat-x;background-clip:content-box;padding:0 14px}
+.tp-pfh::before,.tp-pfh::after{content:"";position:absolute;top:0;width:12px;height:12px;border-radius:50%;background:var(--clay);box-shadow:inset 0 0 0 1.5px rgba(168,91,60,.5)}
+.tp-pfh::before{left:-6px;clip-path:inset(0 0 0 50%)}.tp-pfh::after{right:-6px;clip-path:inset(0 50% 0 0)}
+.nx-row.tp-row{grid-template-columns:40px minmax(0,1fr) 12px auto;gap:10px}
+.nx-row.tp-row .tp-pfv{margin:-12px 0;padding:14px 0;background:radial-gradient(circle 1.1px at 50% 50%,rgba(69,82,107,.4) 90%,transparent 100%) 50% 0/4px 6px repeat-y;background-clip:content-box}
+
+/* ---------- 動態（僅在未要求減少動態時） ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* 進場前狀態 */
+  .tp-path:not(.is-in) .tp-tk{opacity:0}
+  .tp-slot:not(.is-in) .nx-pick{transform:translateY(-104%)}
+  .tp-slot:not(.is-in) .tp-stamp{opacity:0}
+  /* 票根自捲筒撕出：前傾捲出 → 下沉回彈 → 落定 */
+  .tp-path.is-in .tp-tk{animation:tp-unroll 700ms var(--settle) both;animation-delay:calc(var(--i) * 120ms + 40ms)}
+  /* 撕線逐孔打出、連接孔隨後 */
+  .tp-path.is-in .tp-pfv .tp-d{animation:tp-punch 260ms var(--spring) both;animation-delay:calc(var(--i) * 120ms + 300ms + var(--d) * 32ms)}
+  .tp-path.is-in .tp-cn .tp-d{animation:tp-punch 260ms var(--spring) both;animation-delay:calc(var(--i) * 120ms + 520ms + var(--d) * 60ms)}
+  /* 翻牌：上半片落下（ease-in），下一片下半落定（回彈） */
+  .tp-path.is-in .tp-tmp{display:block}
+  .tp-path.is-in .tp-ft.tp-tmp{animation:tp-flip-t 95ms var(--ease-in) both;animation-delay:calc(var(--i) * 120ms + 240ms + var(--k) * 190ms)}
+  .tp-path.is-in .tp-fb:not(:nth-child(2)){animation:tp-flip-b 150ms var(--spring) both;animation-delay:calc(var(--i) * 120ms + 240ms + (var(--k) - 1) * 190ms + 95ms)}
+  /* 首張循環：極光漂移、銅箔光掃；離開畫面暫停 */
+  .tp-au{animation:tp-drift 13s ease-in-out infinite alternate}
+  .tp-au2{animation-duration:17s;animation-direction:alternate-reverse}
+  .tp-tk.is-first .tp-foil::after{animation:tp-sheen 5.4s ease-in-out 1.4s infinite}
+  .tp-path:not(.is-vis) .tp-au,.tp-path:not(.is-vis) .tp-foil::after{animation-play-state:paused}
+
+  /* 結果主卡：印出 → 撕線畫出 → 印章落下（卡片輕震）→ 墨圈擴散 → 標題光掃 */
+  .tp-slot.is-in .nx-pick{animation:tp-print 1000ms cubic-bezier(.3,.7,.2,1) 120ms both,tp-thud 260ms var(--settle) 1420ms}
+  .tp-slot.is-in .tp-pfh{animation:tp-draw 520ms var(--settle) 900ms both}
+  .tp-slot.is-in .tp-stamp{animation:tp-stamp 560ms cubic-bezier(.5,0,.3,1) 1150ms both}
+  .tp-slot.is-in .tp-ink{animation:tp-ink 620ms var(--ease-out) 1420ms both}
+  .tp-slot.is-in .tp-band{animation:tp-band 1100ms cubic-bezier(.45,0,.25,1) 1700ms both}
+  .tp-slot.is-in .tp-gl{animation:tp-gl 1100ms cubic-bezier(.45,0,.25,1) 1700ms both}
+}
+@keyframes tp-unroll{
+  0%{opacity:0;transform:translateY(-22px) rotateX(-28deg) scale(.97)}
+  45%{opacity:1;transform:translateY(4px) rotateX(5deg) scale(1)}
+  72%{transform:translateY(-1.5px) rotateX(-1.5deg)}
+  100%{opacity:1;transform:none}}
+@keyframes tp-punch{0%{opacity:0;transform:scale(0)}60%{opacity:1;transform:scale(1.7)}100%{opacity:1;transform:scale(1)}}
+@keyframes tp-flip-t{from{transform:perspective(90px) rotateX(0)}to{transform:perspective(90px) rotateX(-90deg)}}
+@keyframes tp-flip-b{0%{transform:perspective(90px) rotateX(90deg)}75%{transform:perspective(90px) rotateX(-12deg)}100%{transform:perspective(90px) rotateX(0)}}
+@keyframes tp-drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(18%,10%,0) scale(1.12)}100%{transform:translate3d(36%,-6%,0) scale(.95)}}
+@keyframes tp-sheen{0%{transform:translateX(-45%)}38%,100%{transform:translateX(62%)}}
+@keyframes tp-print{0%{transform:translateY(-104%)}16%{transform:translateY(-82%)}22%{transform:translateY(-80%)}46%{transform:translateY(-38%)}52%{transform:translateY(-36%)}84%{transform:translateY(5px)}100%{transform:none}}
+@keyframes tp-thud{0%{transform:none}35%{transform:translateY(2px) scale(.994)}100%{transform:none}}
+@keyframes tp-draw{from{transform:scaleX(0)}}
+@keyframes tp-stamp{
+  0%{opacity:0;transform:translate(-6px,-10px) scale(1.9) rotate(-34deg);filter:blur(3px)}
+  48%{opacity:1;transform:scale(.88) rotate(-12deg);filter:blur(0)}
+  72%{transform:scale(1.05) rotate(-15deg)}
+  100%{opacity:1;transform:scale(1) rotate(-14deg)}}
+@keyframes tp-ink{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
+@keyframes tp-band{from{transform:translateX(-101%)}to{transform:translateX(101%)}}
+@keyframes tp-gl{from{transform:translateX(101%)}to{transform:translateX(-101%)}}
+
+@media (prefers-reduced-motion:reduce){
+  .tp-foil,.tp-mag,.tp-ticket .cta-main .go{transition:none}
+  .tp-tk.is-first .tp-foil::after{animation:none;opacity:0}
+  .is-jelly,.tp-tk.is-torn .tp-stub{animation:none}
+}
+@media (max-width:359px){
+  .tp-tk{--stub:72px}
+  .tp-main{grid-template-columns:30px minmax(0,1fr);gap:9px;padding-left:11px}
+  .tp-no{width:30px;height:26px;line-height:26px;font-size:15.5px}
+  .tp-cn{left:25px}
+  .tp-n{font-size:15px;letter-spacing:.06em}
+  .tp-g{font-size:12.5px}
+  .tp-stamp{width:46px;height:46px;top:12px;right:12px}
+}
+@media (forced-colors:active){ .tp-lux,.tp-slit,.tp-shine{display:none} .tp-foil{border:1px solid CanvasText} }

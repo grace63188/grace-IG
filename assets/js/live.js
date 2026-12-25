@@ -2,7 +2,7 @@
    start 可為全天日期「YYYY-MM-DD」（allDay）或含時間的 ISO（只取其台北日期）
    狀態只看台北日期：開播日之前「還有 N 天」、當天「今天開播」，台北日期過完才移除該場
    純函式，不碰 DOM（node 測試直接匯入） */
-import { ts, tpe, pad, fmtDate } from './core.js?v=20261225b';
+import { ts, tpe, pad, fmtDate } from './core.js?v=20261225c';
 
 const TPE = 8 * 3600e3, DAY = 864e5;
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
