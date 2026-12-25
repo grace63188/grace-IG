@@ -90,9 +90,19 @@ test('單次修改（RECURRENCE-ID）：不論出現在主事件之前或之後�
   assert.deepEqual(starts(wrap(master.replace('COUNT=3', 'UNTIL=20261025'))), TARGET);
 });
 
-test('全天（VALUE=DATE）在 lib 層會被略過並警告', () => {
+test('全天（VALUE=DATE）在 lib 層預設會被略過並警告', () => {
   const warns = [];
   const occ = collectOccurrences(cal(`SUMMARY:IG直播\r\nDTSTART;VALUE=DATE:20261025\r\nDTEND;VALUE=DATE:20261026`), { now: NOW.getTime(), days: 60, match: isLiveTitle, warn: (m) => warns.push(m) });
+
+test('全天（VALUE=DATE）在 lib 層 allDay: keep 時保留為台北日期 00:00', () => {
+  const warns = [];
+  const occ = collectOccurrences(cal(`SUMMARY:IG直播\r\nDTSTART;VALUE=DATE:20261025\r\nDTEND;VALUE=DATE:20261026`), { now: NOW.getTime(), days: 60, match: isLiveTitle, warn: (m) => warns.push(m), allDay: 'keep' });
+  assert.equal(occ.length, 1);
+  assert.equal(occ[0].allDay, true);
+  assert.equal(occ[0].startMs, Date.parse('2026-10-25T00:00:00+08:00'));
+  assert.equal(occ[0].endMs, Date.parse('2026-10-26T00:00:00+08:00'));
+  assert.equal(warns.length, 0);
+});
   assert.equal(occ.length, 0);
   assert.equal(warns.length, 1);
 });

@@ -232,12 +232,8 @@
 .kl-a .k-go{margin-top:0;align-self:center}
 .kl-a .kl-date{grid-area:date;margin-top:7px;font-size:38px;font-weight:300;line-height:1;letter-spacing:-.025em;white-space:nowrap}
 .kl-a .kl-date .dt{font-weight:300;margin:0 .02em}
-.kl-a .kl-when{grid-area:when;margin-top:4px;font-size:13px;color:var(--obs-ink);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.kl-a .kl-when .en{font-weight:500;letter-spacing:.02em;margin-left:4px;font-variant-numeric:tabular-nums}
-.kl-a .kl-when .sep{font-style:normal;margin:0 -.1em}
-.kl-a .kl-when .tk{color:var(--obs-gold);letter-spacing:.1em}
+.kl-a .kl-when{grid-area:when;margin-top:4px;font-size:13px;color:var(--obs-ink);letter-spacing:.16em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .kl-a .kl-live{grid-area:date;margin-top:10px;font-size:28px;font-weight:400;letter-spacing:.14em;line-height:1.1;color:var(--obs-ink);text-shadow:0 0 18px rgba(224,87,79,.35);white-space:nowrap}
-.kl-a .kl-live + .kl-when .en{margin-left:0}
 .kl-a .kl-tbd{grid-area:date;margin-top:10px;font-size:22px;font-weight:300;letter-spacing:.14em;color:var(--ink-3);line-height:1.2;white-space:nowrap}
 .kl-a .k-off-s{grid-area:when;margin-top:2px;font-size:12px;line-height:1.45;color:var(--ink-3);letter-spacing:.04em;white-space:normal}
 .kl-a .k-n{grid-area:n;margin-top:7px;font-size:14px;font-weight:400;letter-spacing:.18em;color:var(--obs-mute);display:flex;align-items:center;gap:8px}
@@ -258,11 +254,7 @@
 .big-date .yr{color:var(--ink-3)}
 .lv-tbd{padding:14px 0 12px;font-size:17px;font-weight:400;line-height:1.5;letter-spacing:.12em;color:var(--ink-3)}
 .big-date .wk{margin-left:10px;font-family:var(--cjk);font-size:15px;font-weight:500;letter-spacing:.16em;color:var(--ink-3);vertical-align:.55em}
-.big-when{margin-top:14px;display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--ink-2);white-space:nowrap}
-.big-when .en{font-weight:500;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums}
-.big-when .dash{font-style:normal;margin:0 .32em;color:var(--ink-3)}
-.tt{display:inline-flex;align-items:center;height:19px;padding:0 7px 0 8px;border:1px solid rgba(184,151,90,.7);border-radius:999px;font-size:11px;font-weight:500;line-height:1;letter-spacing:.18em;color:var(--champagne-ink);white-space:nowrap}
-.lv-note{margin-top:8px;font-size:12px;letter-spacing:.12em;color:var(--mute);line-height:1.5;max-width:100%}
+.lv-note{margin-top:12px;font-size:12px;letter-spacing:.12em;color:var(--mute);line-height:1.5;max-width:100%}
 .lv-days{margin-top:16px;font-size:14px;letter-spacing:.16em;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;white-space:nowrap}
 .lv-days::before,.lv-days::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--rule),transparent)}
 .lv-days b{font-family:var(--geo);font-size:22px;font-weight:400;letter-spacing:0;color:var(--champagne-ink);margin:0 2px;font-variant-numeric:tabular-nums}
@@ -312,7 +304,6 @@
   .kl-tag{letter-spacing:.1em}
   .big-date{font-size:40px}
   .big-date .wk{margin-left:7px;font-size:13px;letter-spacing:.1em}
-  .big-when{font-size:14px;gap:8px}
   .lv-note{font-size:11.5px;letter-spacing:.06em}
   .lv-list li{min-width:56px;padding:2px 9px}
 }

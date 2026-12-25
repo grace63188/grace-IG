@@ -7,6 +7,7 @@
 // - 只採用標題為「IG直播」的行程（全形轉半形、去除空白、去掉頭尾表情符號與一層括號、轉大寫後完全相等；不做「包含」比對）
 // - 其他行程在解析時間之前就被丟棄，任何內容都不會寫入檔案或印到 console
 // - 輸出每筆只有 title（固定 "IG直播"）、start、end、url（固定校長 IG）
+// - 全天行程（DTSTART;VALUE=DATE）輸出為 title、start（台北日期 YYYY-MM-DD）、allDay: true、url，不含時間
 // - console 只印場次數與成功／失敗；不印 ICS 網址、其他行程的數量、標題、時間
 // - 診斷模式（DIAG=1，僅限手動執行）只印總數、落在時間窗的數量、近似標題的時間與結構資訊，不印任何標題文字
 import { resolve, dirname } from 'node:path';
@@ -80,15 +81,13 @@ export function buildLiveData(icsText, { now = new Date(), warn = () => {} } = {
     fallbackUrl: LIVE_URL,
     warn,
     match: isLiveTitle,
+    allDay: 'keep',
   });
   return {
     updated: toTaipeiISO(now),
-    events: occ.slice(0, MAX_EVENTS).map((e) => ({
-      title: LIVE_TITLE,
-      start: toTaipeiISO(e.startMs),
-      end: toTaipeiISO(e.endMs),
-      url: LIVE_URL,
-    })),
+    events: occ.slice(0, MAX_EVENTS).map((e) => (e.allDay
+      ? { title: LIVE_TITLE, start: toTaipeiISO(e.startMs).slice(0, 10), allDay: true, url: LIVE_URL }
+      : { title: LIVE_TITLE, start: toTaipeiISO(e.startMs), end: toTaipeiISO(e.endMs), url: LIVE_URL })),
   };
 }
 
@@ -151,7 +150,7 @@ export async function run({ env = process.env, log = console.log, error = consol
     let skipped = 0;
     const data = buildLiveData(ics, { now: now || new Date(), warn: () => { skipped++; } });
     log(`IG直播 ${data.events.length} 場`);
-    if (skipped) log(`IG直播 略過 ${skipped} 筆（全天或無法解析）`);
+    if (skipped) log(`IG直播 略過 ${skipped} 筆（無法解析）`);
     const written = await writeJsonIfChanged(outPath, data);
     log(written ? '成功：data/live.json 已更新' : '成功：data/live.json 無變化');
     return 0;

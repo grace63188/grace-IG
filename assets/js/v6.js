@@ -1,20 +1,20 @@
 /* v6 進入點：首頁「現在」凹槽＋六顆入口鍵＋底部卡片
    時效規則沿用 v5 timed.js：
    - 活動過 end → 「現在」移除該則；入口鍵退為霧面「目前無進行中活動」，卡片改導向校長 IG；尚未開始則倒數到 start
-   - 直播只取台北日期未過完的場次；時段固定顯示「暫定 18:00–20:00」，開播日當天顯示「今天開播」；全無 → 入口鍵顯示「即將公布」
+   - 直播只取台北日期未過完的場次；只顯示日期與星期（不顯示時間），開播日當天顯示「今天開播」；全無 → 入口鍵顯示「即將公布」
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261126a';
-import { upcomingLive, liveText, liveList, gcalUrl, LIVE_FROM, LIVE_TO } from './live.js?v=20261126a';
-import { initQuiz } from './quiz.js?v=20261126a';
-import { initTickets } from './ticket.js?v=20261126a';
-import { loadConfig } from './config.js?v=20261126a';
-import { initSound, sfx } from './sound.js?v=20261126a';
-import { initTracking, track } from './track.js?v=20261126a';
-import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261126a';
-import { initGate, errText } from './gate.js?v=20261126a';
-import { initIntro } from './intro.js?v=20261126a';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261225a';
+import { upcomingLive, liveText, liveList, gcalUrl } from './live.js?v=20261225a';
+import { initQuiz } from './quiz.js?v=20261225a';
+import { initTickets } from './ticket.js?v=20261225a';
+import { loadConfig } from './config.js?v=20261225a';
+import { initSound, sfx } from './sound.js?v=20261225a';
+import { initTracking, track } from './track.js?v=20261225a';
+import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261225a';
+import { initGate, errText } from './gate.js?v=20261225a';
+import { initIntro } from './intro.js?v=20261225a';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -217,8 +217,8 @@ function paintCampaign(t) {
 }
 
 /* ---------- 直播 ---------- */
-/* 收看直播（A：日期主視覺）：日期取 live.json，時段一律顯示「暫定 18:00–20:00」（live.js）
-   三種狀態：排定（下次開播＋大字日期與星期＋暫定時段＋還有 N 天）／當天（台北日期＝開播日：今天開播）／未排定（霧面「下次開播時間即將公布」，入口鍵不隱藏）
+/* 收看直播（A：日期主視覺）：只顯示日期與星期（live.js），不顯示時間；開播時間以校長 IG 為準
+   三種狀態：排定（下次開播＋大字日期與星期＋還有 N 天）／當天（台北日期＝開播日：今天開播）／未排定（霧面「下次開播時間即將公布」，入口鍵不隱藏）
    狀態只看台北日期，不依分鐘切換；卡面只在狀態、場次或剩餘天數改變時重畫 */
 let liveKey = '';
 
@@ -241,7 +241,7 @@ function paintLive(t) {
   const ig = $('#live-ig');                                                /* 只剩 IG 一顆時升為主鍵 */
   ig.classList.toggle('gl-ink', !L); ig.classList.toggle('cta-main', !L);
   ig.classList.toggle('gl-clear', !!L); ig.classList.toggle('cta-sec', !!L);
-  ['#lv-k', '#lv-when', '#lv-note', '#lv-days'].forEach((s) => { $(s).hidden = !L; });
+  ['#lv-k', '#lv-note', '#lv-days'].forEach((s) => { $(s).hidden = !L; });
   if (!L) $('#lv-list').hidden = true;
   const date = $('#kl-date'), when = $('#kl-when'), ld = $('#lv-date');
   if (!L) {
@@ -258,14 +258,13 @@ function paintLive(t) {
   $('#now-live-t').textContent = L.chip;
   $('#now-live-n').textContent = name;
   $('#lv-name').textContent = name;
-  when.className = 'kl-when'; when.innerHTML = `${L.wk}<i class="sep">・</i><span class="tk">暫定</span><span class="en">${LIVE_FROM}</span>`;
+  when.className = 'kl-when'; when.textContent = L.keyWhen;
   key.setAttribute('aria-label', L.keyLabel);
   $('#kl-tag-t').textContent = on ? 'TODAY' : '下次開播';
   if (on) { date.className = 'kl-live'; date.textContent = '今天開播'; }
   else { date.className = 'kl-date gold-num en'; date.innerHTML = `${pad(p.mo)}<span class="dt">.</span>${pad(p.d)}`; }
   $('#lv-state').textContent = on ? 'TODAY' : '下次開播';
   ld.className = 'big-date en'; ld.innerHTML = `<span class="yr">${p.y}.</span>${pad(p.mo)}.${pad(p.d)}<span class="wk">${L.wk}</span>`;
-  $('#lv-when').innerHTML = `<span class="tt">暫定</span><span class="en">${LIVE_FROM}<i class="dash">–</i>${LIVE_TO}</span>`;
   const dd = $('#lv-days'); dd.classList.toggle('on', on);
   dd.innerHTML = on ? '今天開播' : `還有 <b class="en">${L.days}</b> 天`;
   /* 近期場次：兩場以上才顯示；下次開播那場以銅色標記，不再重複大字 */

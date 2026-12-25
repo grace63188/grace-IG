@@ -2,7 +2,7 @@
 // 執行：node --test scripts/tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLiveData, isLiveTitle, normalizeTitle, titleCore, windowEndMs } from '../update_live.mjs';
+import { buildLiveData, isLiveTitle, normalizeTitle, titleCore, windowEndMs, LIVE_URL } from '../update_live.mjs';
 import { toTaipeiISO } from '../lib/common.mjs';
 import { collectOccurrences } from '../lib/ics.mjs';
 
@@ -77,11 +77,36 @@ test('時區邊界：UTC Z 與台北時間換算一致；當天稍早已結束�
   assert.deepEqual(starts(cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20261023T083000\r\nDTEND;TZID=Asia/Taipei:20261023T100000')), ['2026-10-23T08:30:00+08:00']);
 });
 
-test('全天行程仍略過（沒有開播時段）', () => {
+test('全天行程：解析為台北日期、只有日期欄位、仍以完整標題比對', () => {
   let w = 0;
-  const d = buildLiveData(cal('SUMMARY:IG直播\r\nDTSTART;VALUE=DATE:20261025\r\nDTEND;VALUE=DATE:20261026'), { now: NOW, warn: () => w++ });
-  assert.equal(d.events.length, 0);
-  assert.equal(w, 1);
+  const d = buildLiveData(cal('SUMMARY:⭐《IG直播》\r\nDTSTART;VALUE=DATE:20261025\r\nDTEND;VALUE=DATE:20261026'), { now: NOW, warn: () => w++ });
+  assert.deepEqual(d.events, [{ title: 'IG直播', start: '2026-10-25', allDay: true, url: LIVE_URL }]);
+  assert.equal(w, 0);
+  /* 不帶 VALUE=DATE 的 8 碼日期同樣視為全天 */
+  assert.deepEqual(buildLiveData(cal('SUMMARY:IG直播\r\nDTSTART:20261025\r\nDTEND:20261026'), { now: NOW }).events.map((e) => e.start), ['2026-10-25']);
+  /* 預告類標題不採用 */
+  for (const t of ['《直播預告》明天 IG直播（1/5）', '《直播預告》IG直播（2/5）', 'IG直播準備']) {
+    assert.deepEqual(buildLiveData(cal(`SUMMARY:${t}\r\nDTSTART;VALUE=DATE:20261025\r\nDTEND;VALUE=DATE:20261026`), { now: NOW }).events, [], t);
+  }
+});
+
+test('全天與含時間的場次混合：依日期排序、含時間的保持原格式', () => {
+  const ics = ['BEGIN:VCALENDAR', 'X-WR-TIMEZONE:Asia/Taipei',
+    'BEGIN:VEVENT', 'UID:a@t', 'SUMMARY:⭐《IG直播》', 'DTSTART;VALUE=DATE:20261105', 'DTEND;VALUE=DATE:20261106', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:b@t', 'SUMMARY:⭐《IG直播》', 'DTSTART;TZID=Asia/Taipei:20261103T180000', 'DTEND;TZID=Asia/Taipei:20261103T190000', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:c@t', 'SUMMARY:⭐《IG直播》', 'DTSTART;VALUE=DATE:20261111', 'DTEND;VALUE=DATE:20261112', 'END:VEVENT',
+    'END:VCALENDAR'].join('\r\n');
+  assert.deepEqual(buildLiveData(ics, { now: NOW }).events, [
+    { title: 'IG直播', start: '2026-11-03T18:00:00+08:00', end: '2026-11-03T19:00:00+08:00', url: LIVE_URL },
+    { title: 'IG直播', start: '2026-11-05', allDay: true, url: LIVE_URL },
+    { title: 'IG直播', start: '2026-11-11', allDay: true, url: LIVE_URL },
+  ]);
+});
+
+test('全天行程保留到台北日期過完；隔天移除', () => {
+  const one = cal('SUMMARY:IG直播\r\nDTSTART;VALUE=DATE:20261025\r\nDTEND;VALUE=DATE:20261026');
+  assert.equal(buildLiveData(one, { now: new Date('2026-10-25T23:30:00+08:00') }).events.length, 1);
+  assert.equal(buildLiveData(one, { now: new Date('2026-10-26T00:00:00+08:00') }).events.length, 0);
 });
 
 test('時間窗：結束於下個月最後一刻（台北時間），跨年與閏年', () => {

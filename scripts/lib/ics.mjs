@@ -2,7 +2,7 @@
 // 支援：折行 unfolding、DTSTART/DTEND（TZID / UTC Z / 全天 VALUE=DATE / 浮動時間）、DURATION、
 //      RRULE 的 DAILY/WEEKLY（INTERVAL、COUNT、UNTIL、BYDAY、WKST）、MONTHLY（BYMONTHDAY、BYDAY 含序數）、EXDATE、
 //      RECURRENCE-ID 單次修改、STATUS:CANCELLED 排除。
-// 輸出規則：全天事件略過（警告）；http:// 連結升級為 https://（警告）。
+// 輸出規則：全天事件預設略過（警告），allDay: 'keep' 時保留（allDay=true，開始為該地日期 00:00）；http:// 連結升級為 https://（警告）。
 
 const DAY_MS = 86400000;
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
@@ -300,9 +300,10 @@ export function eventSummary(ev) {
  * match：選用的標題篩選函式（收到 SUMMARY 原文，回傳 true 才採用）。
  *   有提供時，不符合的事件在解析時間、展開重複、產生警告之前就被丟棄，
  *   其任何內容都不會進入結果或警告訊息。
+ * allDay：'skip'（預設，略過並警告）或 'keep'（保留為全天場次，startMs＝defaultTz/日曆時區的當日 00:00）。
  * @returns {Array<{title,startMs,endMs,allDay,url}>}
  */
-export function collectOccurrences(icsText, { now = Date.now(), days = 60, defaultTz = 'Asia/Taipei', fallbackUrl, warn = () => {}, match = null } = {}) {
+export function collectOccurrences(icsText, { now = Date.now(), days = 60, defaultTz = 'Asia/Taipei', fallbackUrl, warn = () => {}, match = null, allDay: allDayMode = 'skip' } = {}) {
   const parsed = parseIcs(icsText);
   const { calTz } = parsed;
   const tz = calTz || defaultTz;
@@ -353,8 +354,8 @@ export function collectOccurrences(icsText, { now = Date.now(), days = 60, defau
     if (endMs <= now || startMs > windowEnd) return;
     const title = unescapeText(first(ev, 'SUMMARY')?.value || '').trim();
     const uid = first(ev, 'UID')?.value || title;
-    // 全天事件沒有開播時段，網站無法顯示正確時間 → 略過
-    if (allDay) {
+    // 全天事件：預設略過；呼叫端指定 keep 時保留為全天場次
+    if (allDay && allDayMode !== 'keep') {
       warnOnce(`allday|${uid}`, `略過全天事件（直播請設定開始與結束時段）：${title || '（無標題）'}`);
       return;
     }

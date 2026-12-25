@@ -26,12 +26,12 @@ test('每個 ES 模組匯入路徑都帶同一版本', () => {
   }
 });
 
-test('加入行事曆：標題「【校長IG直播】」、說明三行（含暫定時間提醒）、地點為校長 IG', async () => {
+test('加入行事曆：標題「【校長IG直播】」、說明三行（含開播時間提醒）、地點為校長 IG', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../../assets/js/live.js', import.meta.url), 'utf8');
   assert.match(src, /export const GCAL_TITLE = '【校長IG直播】';/);
   assert.match(src, /export const GCAL_IG = 'https:\/\/www\.instagram\.com\/grace\.wwwwwwww';/);
-  assert.match(src, /GCAL_DETAILS = `傳送門：\$\{GCAL_IG\}\\n不見不散，校長在等妳💗\\n暫定時間，實際開播請關注校長 IG`/);
+  assert.match(src, /GCAL_DETAILS = `傳送門：\$\{GCAL_IG\}\\n不見不散，校長在等妳💗\\n開播時間請關注校長 IG`/);
 });
 
 test('首頁沒有頭像 chip；切換帳號改在測驗結果頁', async () => {
