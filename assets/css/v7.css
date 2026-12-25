@@ -259,16 +259,42 @@
 .lv-days::before,.lv-days::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--rule),transparent)}
 .lv-days b{font-family:var(--geo);font-size:22px;font-weight:400;letter-spacing:0;color:var(--champagne-ink);margin:0 2px;font-variant-numeric:tabular-nums}
 .lv-days.on{color:var(--ink);font-weight:500}
-.lv-list{margin-top:14px;width:100%}
+/* 近期場次（票根款）：下次開播＝銅箔邊黑曜票根（直跨兩列）＋液態金屬光澤；其餘＝霧面小票根，打孔線＋兩側半圓缺口 */
+.lv-list{--slate:#45526B;--cu:#A85B3C;--cu-hi:#F0C3A6;--cu-lo:#5E2F1C;margin-top:14px;width:100%}
 .lv-list-k{font-size:11px;letter-spacing:.24em;color:var(--mute);text-align:center}
-.lv-list ol{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;row-gap:8px}
-.lv-list li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:2px 12px}
-.lv-list li + li::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--rule);opacity:.8}
-.lv-list li .en{font-size:15px;font-weight:500;letter-spacing:.02em;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.lv-list li .w{font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
-.lv-list li.is-next .en{color:var(--champagne-ink);font-weight:600}
-.lv-list li.is-next .w{color:var(--champagne-ink)}
-.lv-list li.is-next::after{content:"";position:absolute;left:50%;bottom:-5px;width:14px;height:1px;margin-left:-7px;background:var(--champagne)}
+.lv-list ol{display:grid;grid-template-columns:minmax(84px,30%) 1fr 1fr;gap:10px;max-width:320px;margin:10px auto 0;padding:0;list-style:none}
+.lt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:10px 4px 8px;border-radius:12px;
+  background:var(--matte);box-shadow:3px 4px 9px rgba(150,150,146,.5),-3px -3px 8px rgba(255,255,255,.9),inset 0 -1px 2px rgba(0,0,0,.05)}
+.lt-date{font-size:17px;font-weight:500;letter-spacing:.02em;color:var(--slate);font-variant-numeric:tabular-nums;line-height:1.1}
+.lt-w{font-size:11px;letter-spacing:.16em;padding-left:.16em;color:var(--ink-3);line-height:1.2}
+.lt-pf{position:relative;display:block;align-self:stretch;height:10px;margin:6px -4px 5px;
+  background:radial-gradient(circle 1.2px at 50% 50%,rgba(69,82,107,.38) 90%,transparent 100%) 0 50%/6px 4px repeat-x;background-clip:content-box;padding:0 10px}
+.lt-pf::before,.lt-pf::after{content:"";position:absolute;top:0;width:10px;height:10px;border-radius:50%;background:var(--clay);box-shadow:inset 1px 1px 2px rgba(140,140,136,.55)}
+.lt-pf::before{left:-5px}.lt-pf::after{right:-5px}
+.lt.is-next{grid-row:span 2;padding:0;background:none;box-shadow:0 12px 22px -12px rgba(94,47,28,.75),0 2px 5px rgba(12,12,18,.22),-4px -4px 10px rgba(255,255,255,.8)}
+.lt-foil{position:relative;isolation:isolate;overflow:hidden;display:flex;width:100%;height:100%;padding:1.5px;border-radius:14px;
+  background:linear-gradient(140deg,var(--cu-lo) 0%,var(--cu) 28%,var(--cu-hi) 47%,var(--cu) 63%,#6B3520 100%)}
+.lt-body{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:10px 4px 9px;border-radius:12.5px;
+  background:var(--obs-glow),var(--obs-body);background-color:#14151B;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -4px 8px rgba(0,0,0,.5)}
+.lt-foil::after{content:"";position:absolute;z-index:2;inset:-10% -40%;pointer-events:none;
+  background:linear-gradient(102deg,transparent 42%,rgba(255,222,200,.10) 46%,rgba(255,236,220,.62) 50%,rgba(255,222,200,.10) 54%,transparent 58%);
+  transform:translateX(-45%)}
+.lt-k{font-size:10px;letter-spacing:.2em;padding-left:.2em;color:var(--cu-hi);white-space:nowrap}
+.lt-mo{margin-top:8px;font-size:13px;font-weight:500;letter-spacing:.24em;padding-left:.24em;color:var(--obs-mute);line-height:1}
+.lt-d{font-family:var(--geo);font-size:40px;font-weight:300;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  background:var(--gold-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.is-next .lt-pf{margin:8px -4px 6px;background-image:radial-gradient(circle 1.2px at 50% 50%,rgba(240,195,166,.55) 90%,transparent 100%)}
+.is-next .lt-pf::before,.is-next .lt-pf::after{background:var(--clay);box-shadow:inset -1px 0 1px rgba(168,91,60,.6)}
+.is-next .lt-w{color:var(--obs-ink)}
+/* 開啟卡片時：小票根依序浮入、下次開播票根旋入；光澤每 5 秒掠過一次（減少動態：全部靜止） */
+@media (prefers-reduced-motion:no-preference){
+  .lt-in .lt{animation:lt-in 560ms var(--ease-out) both;animation-delay:calc(var(--i) * 70ms + 90ms)}
+  .lt-in .lt.is-next{animation-name:lt-in-next;animation-duration:680ms}
+  .lt-foil::after{animation:lt-sheen 5s ease-in-out 900ms infinite}
+}
+@keyframes lt-in{from{opacity:0;transform:translateY(14px) scale(.94)}}
+@keyframes lt-in-next{from{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.92)}}
+@keyframes lt-sheen{0%{transform:translateX(-45%)}38%,100%{transform:translateX(62%)}}
 #s-live .acts{display:flex;flex-direction:column;gap:12px}
 #s-live .cta .lbl{display:flex;align-items:center;min-width:0}
 #s-live .cta .lead{width:19px;height:19px;stroke-width:1.6;margin-right:10px;flex:none}
@@ -305,7 +331,9 @@
   .big-date{font-size:40px}
   .big-date .wk{margin-left:7px;font-size:13px;letter-spacing:.1em}
   .lv-note{font-size:11.5px;letter-spacing:.06em}
-  .lv-list li{min-width:56px;padding:2px 9px}
+  .lv-list ol{gap:8px}
+  .lt-date{font-size:15.5px}
+  .lt-d{font-size:34px}
 }
 
 /* Logo＝回到首頁：連結只包住 Logo，尺寸不變（無版面位移）；點擊區 ≥44px；按下輕微縮放 */

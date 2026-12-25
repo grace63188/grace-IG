@@ -5,16 +5,16 @@
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261225a';
-import { upcomingLive, liveText, liveList, gcalUrl } from './live.js?v=20261225a';
-import { initQuiz } from './quiz.js?v=20261225a';
-import { initTickets } from './ticket.js?v=20261225a';
-import { loadConfig } from './config.js?v=20261225a';
-import { initSound, sfx } from './sound.js?v=20261225a';
-import { initTracking, track } from './track.js?v=20261225a';
-import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261225a';
-import { initGate, errText } from './gate.js?v=20261225a';
-import { initIntro } from './intro.js?v=20261225a';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261225b';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261225b';
+import { initQuiz } from './quiz.js?v=20261225b';
+import { initTickets } from './ticket.js?v=20261225b';
+import { loadConfig } from './config.js?v=20261225b';
+import { initSound, sfx } from './sound.js?v=20261225b';
+import { initTracking, track } from './track.js?v=20261225b';
+import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261225b';
+import { initGate, errText } from './gate.js?v=20261225b';
+import { initIntro } from './intro.js?v=20261225b';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -53,6 +53,10 @@ function openSheet(name, from, { ritual = false } = {}) {
     if (!ritual) sfx('slide', { delay: 0.04 });
   }
   if (name === 'event') paintCampaign(now());
+  if (name === 'live') {                                                   /* 開啟時票根進場動畫重播一次 */
+    const ol = $('#lv-list-ol');
+    ol.classList.remove('lt-in'); void ol.offsetWidth; ol.classList.add('lt-in');
+  }
   setTimeout(() => { const h = next.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); }, 30);
 }
 
@@ -220,7 +224,7 @@ function paintCampaign(t) {
 /* 收看直播（A：日期主視覺）：只顯示日期與星期（live.js），不顯示時間；開播時間以校長 IG 為準
    三種狀態：排定（下次開播＋大字日期與星期＋還有 N 天）／當天（台北日期＝開播日：今天開播）／未排定（霧面「下次開播時間即將公布」，入口鍵不隱藏）
    狀態只看台北日期，不依分鐘切換；卡面只在狀態、場次或剩餘天數改變時重畫 */
-let liveKey = '';
+let liveKey = '', listKey = '';
 
 function paintLive(t) {
   const x = upcomingLive(events, t)[0], e = x && x.e, L = e ? liveText(e, t) : null, on = !!L && L.today;
@@ -242,7 +246,7 @@ function paintLive(t) {
   ig.classList.toggle('gl-ink', !L); ig.classList.toggle('cta-main', !L);
   ig.classList.toggle('gl-clear', !!L); ig.classList.toggle('cta-sec', !!L);
   ['#lv-k', '#lv-note', '#lv-days'].forEach((s) => { $(s).hidden = !L; });
-  if (!L) $('#lv-list').hidden = true;
+  if (!L) { $('#lv-list').hidden = true; $('#lv-list-ol').innerHTML = ''; listKey = ''; }
   const date = $('#kl-date'), when = $('#kl-when'), ld = $('#lv-date');
   if (!L) {
     $('#now-live').hidden = true;
@@ -267,9 +271,10 @@ function paintLive(t) {
   ld.className = 'big-date en'; ld.innerHTML = `<span class="yr">${p.y}.</span>${pad(p.mo)}.${pad(p.d)}<span class="wk">${L.wk}</span>`;
   const dd = $('#lv-days'); dd.classList.toggle('on', on);
   dd.innerHTML = on ? '今天開播' : `還有 <b class="en">${L.days}</b> 天`;
-  /* 近期場次：兩場以上才顯示；下次開播那場以銅色標記，不再重複大字 */
+  /* 近期場次（票根款）：兩場以上才顯示；只在場次日期或今天狀態改變時重畫 */
   $('#lv-list').hidden = list.length < 2;
-  $('#lv-list-ol').innerHTML = list.length < 2 ? '' : list.map((r) => `<li${r.next ? ' class="is-next" aria-current="true"' : ''}><span class="en">${r.date}</span><span class="w">${r.wk}</span>${r.next ? '<span class="sr-only">（下次開播）</span>' : ''}</li>`).join('');
+  const lk = list.length < 2 ? '' : liveListKey(list, on);
+  if (lk !== listKey) { listKey = lk; $('#lv-list-ol').innerHTML = lk ? liveListHTML(list) : ''; }
   const cal = $('#live-cal'); cal.href = gcalUrl(e); cal.setAttribute('aria-label', L.calLabel);
 }
 
@@ -327,7 +332,7 @@ let ticking = false;
 function initTimed(data) {
   campaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
   events = data.live && Array.isArray(data.live.events) ? data.live.events : [];
-  liveKey = '';
+  liveKey = ''; listKey = '';
   const step = () => { const t = now(); paintCampaign(t); paintLive(t); paintNone(); };
   step();
   if (ticking) return;

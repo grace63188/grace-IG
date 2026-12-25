@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { liveText, liveSlot, liveDay, upcomingLive, liveList, gcalUrl, daysLeft, dayStart, GCAL_DETAILS } from '../../assets/js/live.js';
+import { liveText, liveSlot, liveDay, upcomingLive, liveList, liveListKey, liveListHTML, gcalUrl, daysLeft, dayStart, GCAL_DETAILS } from '../../assets/js/live.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const T = (iso) => Date.parse(iso);
@@ -122,9 +122,9 @@ test('近期場次：只列日期＋星期，第一筆標為下次開播，過�
     { start: '2026-12-09T18:00:00+08:00' }, ev, { start: '2026-12-20', allDay: true }, { start: '2026-11-20T18:00:00+08:00' },
   ];
   assert.deepEqual(liveList(evs, T('2026-11-26T20:00:00+08:00')), [
-    { date: '12.02', wk: '週三', full: '2026.12.02', next: true },
-    { date: '12.09', wk: '週三', full: '2026.12.09', next: false },
-    { date: '12.20', wk: '週日', full: '2026.12.20', next: false },
+    { date: '12.02', mo: '12', d: '02', wk: '週三', full: '2026.12.02', next: true },
+    { date: '12.09', mo: '12', d: '09', wk: '週三', full: '2026.12.09', next: false },
+    { date: '12.20', mo: '12', d: '20', wk: '週日', full: '2026.12.20', next: false },
   ]);
   assert.equal(liveList(evs, T('2026-12-03T09:00:00+08:00'))[0].date, '12.09');
   const v6 = read('assets/js/v6.js'), html = read('index.html');
@@ -135,4 +135,43 @@ test('近期場次：只列日期＋星期，第一筆標為下次開播，過�
 test('沒有場次計數（1/3、第 N 場）', () => {
   const src = read('assets/js/v6.js') + read('index.html') + read('assets/js/live.js').replace(/dates=\$\{[^\n]*/, '');
   assert.doesNotMatch(src, /第\s*\$?\{?[\w.]*\}?\s*場|\$\{[^}]+\}\s*\/\s*\$\{[^}]+\}/);
+});
+
+test('近期場次票根款：下次開播＝黑曜票根（讀屏有「下次開播」與完整日期），其餘＝小票根；無時間、無表情符號', () => {
+  const evs = [{ start: '2027-01-05', allDay: true }, { start: '2027-01-11T20:00:00+08:00' }, { start: '2027-01-26', allDay: true }];
+  const list = liveList(evs, T('2026-12-25T12:00:00+08:00'));
+  const h = liveListHTML(list);
+  assert.equal((h.match(/<li /g) || []).length, 3);
+  assert.equal((h.match(/class="lt is-next"/g) || []).length, 1);
+  assert.match(h, /<li class="lt is-next" style="--i:0" aria-current="true">.*<span class="lt-k">下次開播<\/span><span class="sr-only">01\.05<\/span>/);
+  assert.match(h, /<span class="lt-mo en" aria-hidden="true">01<\/span><span class="lt-d en" aria-hidden="true">05<\/span>/);
+  assert.match(h, /<li class="lt" style="--i:1"><span class="lt-date en">01\.11<\/span><i class="lt-pf" aria-hidden="true"><\/i><span class="lt-w">週一<\/span><\/li>/);
+  assert.match(h, /<span class="lt-w">週二<\/span><\/li>$/);
+  assert.doesNotMatch(h, /\d{1,2}:\d{2}|暫定/);
+  assert.doesNotMatch(h, /\p{Extended_Pictographic}/u);
+});
+
+test('近期場次重畫鍵：只看場次日期與今天狀態，剩餘天數變動不重畫', () => {
+  const evs = [{ start: '2027-01-05', allDay: true }, { start: '2027-01-11', allDay: true }];
+  const at = (iso) => { const t = T(iso), l = liveList(evs, t); return liveListKey(l, liveText(evs[0], t).today); };
+  const a = at('2026-12-25T12:00:00+08:00');
+  assert.equal(at('2026-12-25T12:00:01+08:00'), a);       // 每秒更新不重畫
+  assert.equal(at('2026-12-28T09:00:00+08:00'), a);       // 剩餘天數改變不重畫
+  assert.notEqual(at('2027-01-05T09:00:00+08:00'), a);    // 進入開播日（今天）→ 重畫
+  assert.notEqual(at('2027-01-06T00:00:00+08:00'), a);    // 場次過完 → 重畫
+  assert.notEqual(liveListKey(liveList([...evs, { start: '2027-01-20' }], T('2026-12-25T12:00:00+08:00')), false), a);
+  const v6 = read('assets/js/v6.js');
+  assert.match(v6, /const lk = list\.length < 2 \? '' : liveListKey\(list, on\);\n\s*if \(lk !== listKey\) \{ listKey = lk; \$\('#lv-list-ol'\)\.innerHTML = lk \? liveListHTML\(list\) : ''; \}/);
+  assert.match(v6, /ol\.classList\.remove\('lt-in'\); void ol\.offsetWidth; ol\.classList\.add\('lt-in'\);/);
+});
+
+test('近期場次 CSS：動畫只在未要求減少動態時啟用；舊清單樣式移除', () => {
+  const css = read('assets/css/v7.css');
+  const nm = css.indexOf('@media (prefers-reduced-motion:no-preference){\n  .lt-in');
+  assert.ok(nm > 0);
+  const block = css.slice(nm, css.indexOf('\n}', nm));
+  for (const k of ['lt-in ', 'lt-in-next', 'lt-sheen']) assert.ok(block.includes(k), k);
+  assert.equal((css.match(/animation:lt-/g) || []).length, 2);
+  assert.ok(!(css.slice(0, nm) + css.slice(nm + block.length)).match(/animation:lt-/));
+  assert.doesNotMatch(css, /\.lv-list li|is-next::after/);
 });
