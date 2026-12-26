@@ -1,14 +1,15 @@
 /* B 通行證：首頁與面板的呈現層（不含資料、登入邏輯；追蹤只有加入主畫面的安裝結果）
    - 進站印出：本裝置看過開場（data-intro="none"）時，通行證自出票口往下印出，各段依序「上墨」；捲動時每段在打孔線越過畫面時印出
    - 按下：入口列在手指下方出現銅色聚光
-   - 面板：自點按的入口抽出（transform-origin 對準點按處）、該列票根撕下、點按處一團柔光；關閉時收回該列、票根接回
+   - 面板：手機自點按的入口抽出（transform-origin 對準點按處）、該列票根撕下、點按處一團柔光；關閉時收回該列、票根接回
+   - 電腦版（≥768）面板為右側抽屜：CSS 滑入＋淡入，標題與內容依序浮現（drawerIn），不拖曳關閉
    - 先逛逛（測驗結果頁）：捲到免費資源並亮一下
    - 加入主畫面：瀏覽器提供安裝提示時「安裝 App」鈕，iOS 為分享 → 加入主畫面步驟，App 內建瀏覽器先引導用瀏覽器開啟；在主畫面 App 中開啟時隱藏入口
    只動 transform／opacity／filter；減少動態：不位移、不縮放，只淡入淡出 */
-import { $, $$, reduced, esc } from './core.js?v=20261226h';
-import { track } from './track.js?v=20261226h';
-import { isInApp, inAppName, platform, externalMode, browserUrl } from './auth.js?v=20261226h';
-import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261226h';
+import { $, $$, reduced, esc } from './core.js?v=20261226i';
+import { track } from './track.js?v=20261226i';
+import { isInApp, inAppName, platform, externalMode, browserUrl } from './auth.js?v=20261226i';
+import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261226i';
 
 const root = document.documentElement;
 const EO = 'cubic-bezier(.23,1,.32,1)', EI = 'cubic-bezier(.55,0,1,.45)';
@@ -39,6 +40,7 @@ function dust(r) {
 const stubOf = (el) => el && el.querySelector && el.querySelector(':scope > .ps-stub, :scope > .ps-bstub');
 let bloomEl = null;
 export function popFrom(sheet, from) {
+  if (desk()) { drawerIn(sheet, from); return; }
   const ok = from && document.contains(from) && from.getBoundingClientRect;
   const r = ok ? from.getBoundingClientRect() : null;
   const vw = window.innerWidth, vh = window.innerHeight;
@@ -63,6 +65,20 @@ export function popFrom(sheet, from) {
   /* 面板標題：自模糊中定焦（每個畫面只有這一個標題動） */
   const h2 = sheet.querySelector('.sh-tt h2');
   if (h2 && !reduced() && canAnimate()) h2.animate([{ opacity: 0, filter: 'blur(8px)', transform: 'translateY(.3em)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 520, delay: 140, easing: EO, fill: 'backwards' });
+}
+/* 電腦版（≥768）：右側抽屜——滑入與淡入由 CSS 負責；標題自模糊中定焦，內容由右往左依序浮現；入口票根照樣撕下 */
+function drawerIn(sheet, from) {
+  sheet.classList.remove('pop');
+  const st = stubOf(from);
+  if (st) { st.classList.add('is-torn'); dust(st.getBoundingClientRect()); }
+  if (reduced() || !canAnimate()) return;
+  const h2 = sheet.querySelector('.sh-tt h2'), k = sheet.querySelector('.sh-tt .sh-k');
+  if (k) k.animate([{ opacity: 0, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 120, easing: EO, fill: 'backwards' });
+  if (h2) h2.animate([{ opacity: 0, filter: 'blur(8px)', transform: 'translateX(18px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 560, delay: 150, easing: EO, fill: 'backwards' });
+  const body = sheet.querySelector('.sh-body');
+  if (body) [...body.children].filter((c) => !c.hidden).slice(0, 6).forEach((c, i) => c.animate(
+    [{ opacity: 0, transform: 'translateX(22px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 520, delay: 200 + i * 55, easing: EO, fill: 'backwards' }));
 }
 export function popClose(sheet, opener, instant) {
   const st = stubOf(opener);

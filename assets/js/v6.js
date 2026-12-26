@@ -6,20 +6,20 @@
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261226h';
-import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261226h';
-import { initQuiz } from './quiz.js?v=20261226h';
-import { initTickets } from './ticket.js?v=20261226h';
-import { loadConfig } from './config.js?v=20261226h';
-import { initSound, sfx } from './sound.js?v=20261226h';
-import { initTracking, track } from './track.js?v=20261226h';
-import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261226h';
-import { initGate, errText } from './gate.js?v=20261226h';
-import { initIntro } from './intro.js?v=20261226h';
-import { initEnroll } from './enroll.js?v=20261226h';
-import { renderConsult } from './consult.js?v=20261226h';
-import { replay as replayIntro } from './intro.js?v=20261226h';
-import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261226h';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261226i';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261226i';
+import { initQuiz } from './quiz.js?v=20261226i';
+import { initTickets } from './ticket.js?v=20261226i';
+import { loadConfig } from './config.js?v=20261226i';
+import { initSound, sfx } from './sound.js?v=20261226i';
+import { initTracking, track } from './track.js?v=20261226i';
+import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261226i';
+import { initGate, errText } from './gate.js?v=20261226i';
+import { initIntro } from './intro.js?v=20261226i';
+import { initEnroll } from './enroll.js?v=20261226i';
+import { renderConsult } from './consult.js?v=20261226i';
+import { replay as replayIntro } from './intro.js?v=20261226i';
+import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261226i';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -100,6 +100,12 @@ function initSheets() {
     const a = f[0], z = f[f.length - 1];
     if (e.shiftKey && (document.activeElement === a || document.activeElement.tagName === 'H2')) { e.preventDefault(); z.focus(); }
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+  /* 點過面板空白處（焦點落到 body）後按 Esc 仍可關閉；電腦版抽屜常用滑鼠操作 */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || !cur || layer.hidden || !layer.classList.contains('on')) return;
+    const q = $('#quiz'); if (q && !q.hidden) return;
+    e.preventDefault(); closeSheet(false, 'esc');
   });
 
   /* 往下拖曳關閉（手機）：把手與標題列跟手；內容區捲到頂後繼續往下拉也可關閉 */

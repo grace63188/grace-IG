@@ -1,0 +1,161 @@
+/* =========================================================
+   校長IG中心｜電腦版：登機證（B）
+   ≥1200：橫向登機證，四段沿票身排開（版頭＋近期｜學院入口｜自我測驗＋免費資源｜條碼票根），1440×900 一屏看完
+   768–1199：票身折成 2×2（版頭＋近期｜學院入口／自我測驗｜免費資源），條碼收尾
+   官方客服、本站設定：票身下方一列（≥1200 左右並排，768–1199 上下排）
+   面板：右側抽屜（滑入＋淡入、背景霧化）；測驗：置中橫式卡
+   本檔最後載入；<768 只有兩條規則（電腦版分段容器不參與排版、票根字樣不顯示），手機版畫面不變
+   只動 transform／opacity／filter；減少動態：只淡入淡出
+   ========================================================= */
+
+.bp-c3{display:contents}
+.bp-seat{display:none}
+
+@media (min-width:768px){
+  /* ---------- 版面：2×2 ---------- */
+  .page.pass-page{max-width:1000px;padding:44px 28px 48px}
+  .ps-wrap{width:100%}
+  #pass{max-width:none;width:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto auto;
+    grid-template-areas:"mast acad" "near acad" "c3 c3" "code code"}
+  #pass .home{display:contents}
+  #pass > .ps-perf,#pass .home > .ps-perf,.bp-c3 > .ps-perf{display:none}
+  #pass > .mast{grid-area:mast}
+  #pass .ps-near{grid-area:near;padding-top:6px}
+  .bp-acad{grid-area:acad;border-left:2px dotted var(--perf);margin:20px 0;padding:0 20px 0 22px}
+  .bp-acad .ps-row.is-hero{margin-bottom:10px}
+  .bp-c3{grid-area:c3;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:2px dotted var(--perf);margin:0 20px}
+  .bp-c3 > .ps-sec{padding:18px 0 20px}
+  .bp-c3 > .ps-sec:first-child{padding-right:22px;border-right:2px dotted var(--perf)}
+  .bp-c3 > .ps-free{padding-left:22px}
+  .bp-c3::before,.bp-c3::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 1px rgba(240,195,166,.35)}
+  .bp-c3::before{left:-31px}.bp-c3::after{right:-31px}
+  #pass > .ps-code{grid-area:code;border-top:2px dotted var(--perf);margin:0 20px;padding:16px 0 18px}
+  .ps-board .kl-date{font-size:68px}
+  .ps-board .kl-tag{align-self:flex-start}
+
+  /* 官方客服、本站設定：票身下方 */
+  .ps-after{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:28px 8px 0}
+  .ps-lns{max-width:460px}
+  .ps-cap{text-align:left}
+  .ps-util{justify-content:flex-start;margin:0 0 0 -6px}
+}
+
+/* ---------- ≥1200：橫向登機證 ---------- */
+@media (min-width:1200px){
+  .page.pass-page{max-width:1320px;padding:40px 48px;display:flex;flex-direction:column;justify-content:center}
+  #pass{grid-template-columns:340px minmax(0,1.12fr) minmax(0,1fr) 84px;grid-template-rows:auto 1fr;
+    grid-template-areas:"mast acad c3 code" "near acad c3 code"}
+  #pass .pass-paper{border-radius:30px}
+  #pass > .mast.ps-top{padding:30px 26px 6px 20px}
+  #pass > .mast .logo{width:124px}
+  #pass .ps-near{display:flex;flex-direction:column;padding:22px 30px 24px}
+  .ps-board{flex:1;flex-direction:column;justify-content:space-between;min-height:0;padding:4px 8px 4px}
+  .ps-board .ps-bm{justify-content:flex-start}
+  .ps-board .kl-date{font-size:92px;margin-top:14px}
+  .ps-board .ps-vp{width:auto;border-left:0;border-top:2px dotted var(--perf);margin:22px 0 14px}
+  .ps-bstub{width:auto;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;padding:0 2px}
+  .ps-bstub b{margin-right:auto;font-size:17px}
+  .ps-f{gap:30px;margin-top:18px}
+  .ps-slot{margin-top:14px}
+
+  .bp-acad{margin:0;padding:34px 28px 28px}
+  .bp-acad .ps-row{min-height:76px}
+  .bp-acad .ps-row.is-hero{min-height:84px;margin-bottom:12px}
+  .bp-acad .ps-tx b{font-size:18px}
+
+  .bp-c3{display:flex;flex-direction:column;border-top:0;border-left:2px dotted var(--perf);margin:0;padding:0 28px}
+  .bp-c3 > .ps-sec{padding:34px 0 20px}
+  .bp-c3 > .ps-sec:first-child{padding-right:0;border-right:0}
+  .bp-c3 > .ps-free{padding:22px 0 26px;border-top:2px dotted var(--perf)}
+
+  /* 撕線上的打孔：每道直線上下各一 */
+  .bp-acad::before,.bp-acad::after,.bp-c3::before,.bp-c3::after,#pass > .ps-code::before,#pass > .ps-code::after{content:"";position:absolute;left:-12px;right:auto;width:22px;height:22px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 1px rgba(240,195,166,.35)}
+  .bp-acad::before,.bp-c3::before,#pass > .ps-code::before{top:-11px;bottom:auto}
+  .bp-acad::after,.bp-c3::after,#pass > .ps-code::after{top:auto;bottom:-11px}
+
+  /* 票根：直式條碼＋通行證 */
+  #pass > .ps-code{position:relative;border-top:0;border-left:2px dotted var(--perf);margin:0;padding:30px 0 28px;flex-direction:column;justify-content:space-between;align-items:center;gap:18px}
+  #pass > .ps-code .ps-bars{width:30px;height:min(230px,40%);background:repeating-linear-gradient(180deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 13px,transparent 13px 15px)}
+  #pass > .ps-code > span.en{writing-mode:vertical-rl;letter-spacing:.42em}
+  .bp-seat{display:block;writing-mode:vertical-rl;font-size:12px;letter-spacing:.5em;color:var(--ink-3)}
+
+  .ps-after{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px;padding:30px 14px 0}
+  .ps-util{justify-content:flex-end;margin:0 -6px 0 0;padding-bottom:22px}
+}
+/* 較矮的寬螢幕：收緊上下留白，仍一屏看完 */
+@media (min-width:1200px) and (max-height:820px){
+  .page.pass-page{padding-top:24px;padding-bottom:24px}
+  .ps-board .kl-date{font-size:80px}
+  .bp-acad .ps-row{min-height:68px}
+}
+
+/* ---------- 滑過（B 按鈕系統：紙面列淡光、票根右移變銅、外連箭頭斜出） ---------- */
+@media (hover:hover) and (min-width:768px){
+  .ps-row.is-hero::before{transition:transform 700ms var(--ease-out)}
+  .ps-row.is-hero:hover::before{transform:translateX(260%) skewX(-20deg)}
+  .bp-acad .ps-row:not(.is-hero):hover,.bp-c3 .ps-row:hover{background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,0));border-radius:10px}
+  .bp-acad .ps-row:not(.is-hero):hover + .ps-row{border-top-color:transparent}
+  .ps-row .ps-tx b{transition:transform var(--t-ui) var(--ease-out)}
+  .ps-row:hover .ps-tx b{transform:translateX(2px)}
+  .ps-board:hover .ps-go{box-shadow:0 0 0 1px var(--cu-hi),0 8px 16px rgba(0,0,0,.32)}
+  .ps-board:hover .ps-bstub b{color:var(--cu-ink)}
+  .ps-res a:hover{color:var(--cu-ink)}
+  .ps-res a:hover > svg:first-child{color:var(--cu)}
+  .ps-free .pc-latest:hover{background:rgba(28,28,27,.085)}
+  .ps-free .pc-latest .ps-play{transition:transform var(--t-ui) var(--ease-out)}
+  .ps-free .pc-latest:hover .ps-play{transform:scale(1.06)}
+  .ps-ln:hover{color:#fff}
+  .pass .home-link img{transition:opacity var(--t-ui) var(--ease-out)}
+  .pass .home-link:hover img{opacity:.8}
+}
+
+/* =========================================================
+   面板：右側抽屜（≥768）
+   開：自右側滑入＋淡入 560ms、內容依序浮現；關：240ms 加速滑出；背景霧化
+   ========================================================= */
+@media (min-width:768px){
+  .scrim{background:rgba(8,8,11,.46);-webkit-backdrop-filter:blur(14px) saturate(.9);backdrop-filter:blur(14px) saturate(.9)}
+  .sheet{--base:translateX(0);left:auto;right:16px;top:16px;bottom:16px;width:min(560px, calc(100% - 32px));max-height:none;border-radius:26px;
+    padding-left:34px;padding-right:30px;overscroll-behavior:contain;transform-origin:100% 50%;
+    transform:translateX(calc(100% + 40px));opacity:0;
+    transition:transform 240ms cubic-bezier(.55,0,1,.45),opacity 240ms cubic-bezier(.55,0,1,.45)}
+  .sheet-layer.on .sheet{transform:translateX(0);opacity:1;transition:transform 560ms cubic-bezier(.22,1,.36,1),opacity 320ms var(--ease-out)}
+  .sheet-layer.on .sheet.pop{animation:none}
+  .sh-body{margin:0 -30px 0 -34px;padding-left:34px;padding-right:30px}
+  .sh-top{padding-top:24px}
+  .sh-top::before{left:-45px}.sh-top::after{right:-41px}
+  .sheet .grab{display:none}
+  .sh-top,.sheet .sh-top{cursor:default;touch-action:auto}
+  .ps-bloom{display:none}
+  /* 撕票後換成登入卡：同一位置交叉滑動 */
+  @media (prefers-reduced-motion:no-preference){
+    .rite.enter{animation:dk-rite-in 320ms cubic-bezier(.22,1,.36,1) both}
+    .sheet.leaving{animation:dk-sheet-out 160ms cubic-bezier(.55,0,1,.45) forwards}
+  }
+  @keyframes dk-rite-in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes dk-sheet-out{to{opacity:0;transform:translateX(16px)}}
+}
+
+/* =========================================================
+   測驗：置中橫式卡（≥768 有卡框；≥1024 準備頁左右兩欄）
+   ========================================================= */
+@media (min-width:768px){
+  .quiz{background:radial-gradient(120% 70% at 80% 0%,#2A211D 0%,rgba(42,33,29,0) 60%),radial-gradient(90% 60% at 0% 100%,#1B2030 0%,rgba(27,32,48,0) 60%),var(--night)}
+  .qz-shell{position:relative;width:calc(100% - 64px);max-width:980px;min-height:0;margin:56px auto;padding:20px 40px 36px;border-radius:30px;
+    background:linear-gradient(180deg,var(--paper-hi),var(--paper-2));box-shadow:0 0 0 1px rgba(240,195,166,.55),0 30px 80px rgba(0,0,0,.6)}
+  .qz-shell::before{content:"";position:absolute;left:28px;right:28px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(168,91,60,0),var(--cu-hi) 30%,var(--cu) 60%,rgba(168,91,60,0))}
+  .qz-top{position:relative;top:auto;background:transparent;box-shadow:none;border-bottom:2px dotted var(--perf);padding-bottom:14px}
+  .qz-top::before,.qz-top::after{content:"";position:absolute;bottom:-11px;width:20px;height:20px;border-radius:50%;background:var(--night)}
+  .qz-top::before{left:-51px}.qz-top::after{right:-51px}
+  .quiz .q-ready{min-height:0;padding:34px 0 8px}
+}
+@media (min-width:1024px){
+  .quiz .q-ready{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"qs sock" "slot sock" "note sock" "stat sock";column-gap:0;align-items:center;text-align:left}
+  .quiz .q-ready::after{content:"";position:absolute;right:300px;top:34px;bottom:8px;border-left:2px dotted var(--perf)}
+  .quiz .q-ready > .qs{grid-area:qs;max-width:none;width:auto;margin:0 44px 0 0}
+  .quiz .q-ready > .pass-slot{grid-area:slot;margin:24px 44px 0 0;width:auto;max-width:none}
+  .quiz .q-ready > .qr-note{grid-area:note;text-align:left;margin:22px 44px 0 0;max-width:none}
+  .quiz .q-ready > .socket{grid-area:sock;justify-self:center;align-self:center;margin:0}
+  .quiz .q-ready > .qs-status{grid-area:stat;justify-content:flex-start;margin-right:44px}
+  .quiz .tk-name{white-space:nowrap}
+}
