@@ -12,7 +12,7 @@
      LINE 內建（iOS、Android）以 openExternalBrowser=1 開到預設瀏覽器；約 1.5 秒後頁面仍在前景（未 pagehide／blur）
      才顯示原本的 App 內建瀏覽器卡片（手動鈕不變）；本頁跳轉失敗過一次或網址帶 xj=1（剛跳轉過來）即不再自動跳。iPhone 的 IG／FB／Threads 不跳
    - 已登入回訪：撕票後直接進準備頁
-   - 「加入 @52grace」移到測驗結果頁（LINE 登入者，見 quiz.js）；切換帳號在頂部頭像 chip 選單 */
+   - 「加入學院官方 LINE」移到測驗結果頁（LINE 登入者，見 quiz.js）；切換帳號在頂部頭像 chip 選單 */
 import { $, $$, esc } from './core.js?v=20261226b';
 import { session, login, logout, onAuth, initial, isInApp, inAppName, platform, externalMode, externalUrl, openInBrowser, markLoginUrl, autoJumpMode, autoJumpUrl } from './auth.js?v=20261226b';
 import { sfx, isMuted, setMuted, onMute } from './sound.js?v=20261226b';

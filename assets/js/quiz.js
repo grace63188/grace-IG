@@ -8,7 +8,7 @@
      狀態列「已換成 ○○」（role=status 公告一次）；徽記與章色見 marks.js；事件 quiz.switch（v＝切換後）；規格見 mockup_v15/switch/motion.md
    - 倒數：開始鈕化成錶面、金弧掃描、收束鐘聲，總長 3160ms；點畫面／Enter／空白鍵略過，Esc 關閉；減少動態改為「準備好了」0.6s 淡入淡出
      畫面（Web Animations＋rAF）與聲音（sound.js cd*）都以按下那一刻為基準一次排程，聲音取同一個音訊時鐘讀數，不逐一漂移
-   - 結果頁：LINE 登入者在頁尾附「加入 @52grace」次鍵
+   - 結果頁：LINE 登入者在頁尾附「加入學院官方 LINE」次鍵
    - 下一步（結果分析之後，文案見 nextstep.js）：依結果的銜接句＋定位說明 → 正式入學主卡（開始入學）→ 傳給官方 LINE（預填結果摘要）
      → 一對一諮詢列 → 還想多看看（先逛逛／先體驗）→ 已是學姐捷徑；開卡一律「關閉測驗 → onOpen(sheet, tab)」
    - 結果揭曉：最後一題作答後先算好結果、存檔、送出（quiz.result 背景送出，不等網路），再播放揭曉層約 3 秒——
@@ -372,7 +372,7 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
   function addHtml() {
     const ss = session();
     if (!ss || ss.src !== 'line') return '';
-    return `<a class="cta cta-sub gl gl-clear cta-add" href="${OA_URL}" target="_blank" rel="noopener" data-ev="rite.line_add"><span class="lbl-l"><span class="lead-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-linef"/></svg></span><span class="lbl">加入 <span class="en">@52grace</span></span></span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg></span></a>`;
+    return `<a class="cta cta-sub gl gl-clear cta-add" href="${OA_URL}" target="_blank" rel="noopener" data-ev="rite.line_add"><span class="lbl-l"><span class="lead-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-linef"/></svg></span><span class="lbl">加入學院官方 <span class="en">LINE</span></span></span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg></span></a>`;
   }
 
   /* 登入者：「不是妳？切換帳號」（安靜的文字連結，結果動作之下）→ 登出本站並回到這個測驗的登入卡 */
