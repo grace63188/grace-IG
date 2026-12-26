@@ -8,9 +8,9 @@
    - 只動 transform／opacity（Web Animations API）；動畫結束一律 cancel()，不留任何 inline 樣式
    - 減少動態：不旋轉，只做淡入淡出；Enter 的點擊同時解鎖音效（瀏覽器需要使用者互動才能出聲）
    - 播放中點任一處或按 Enter／Esc：快轉到結尾，開場音效子音軌快速淡出 */
-import { $, $$, reduced, setInert } from './core.js?v=20261226a';
-import { sfx, unlock, hushIntro, clock } from './sound.js?v=20261226a';
-import { track } from './track.js?v=20261226a';
+import { $, $$, reduced, setInert } from './core.js?v=20261226b';
+import { sfx, unlock, hushIntro, clock } from './sound.js?v=20261226b';
+import { track } from './track.js?v=20261226b';
 
 export const INTRO_KEY = 'grace.intro.seen';
 const OLD_KEY = 'grace.intro.v1';                            /* 舊版（每個工作階段一次）的紀錄，僅清除 */
@@ -210,8 +210,9 @@ function noScroll(e) { if (state === 'idle' || state === 'play') e.preventDefaul
    入口卡、殘影、光軌的關鍵影格多（每個元素上百格），在 Enter 那一下才產生與解析，手機上會讓第一格延遲上百毫秒、吃掉 120ms 的蓄力。
    待機時（首頁被遮住、卡片本來就看不見）先量好位置並建立「暫停在 0」的動畫；Enter 時只要 play()。
    版面簽章（視窗尺寸、各卡 offset、Logo 位置）不同就作廢重建；視窗改變尺寸時重新預建。 */
+/* B 通行證：落位目標＝首頁六個入口（[data-land]，依文件順序：直播主欄、官網、正式入學、預約諮詢、體驗課程、開始測驗） */
 function measure() {
-  const keys = $$('.keys .k'), logo = $('.mast .logo');
+  const keys = $$('[data-land]'), logo = $('.mast .logo');
   const m = el.mark.getBoundingClientRect(), L = logo.getBoundingClientRect(), vw = window.innerWidth;
   const sig = [vw, window.innerHeight, Math.round(m.left * 10), Math.round(m.top * 10), Math.round(L.left * 10), Math.round(L.top * 10), Math.round(L.width * 10),
     ...keys.map((k) => `${k.offsetLeft},${k.offsetTop},${k.offsetWidth},${k.offsetHeight}`)].join('|');
@@ -221,7 +222,9 @@ function buildHeavy(M) {
   const g = geometry(M.vw, M.m), out = [];
   const fins = M.keys.map((k) => { const r = k.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; });
   const A = (node, kf, o) => { const x = node.animate(kf, o); x.pause(); x.currentTime = 0; out.push(x); return x; };
-  M.keys.forEach((k, i) => A(k, cardFrames(i, { ...g, s: g.cardW / fins[i].w }, fins[i]), { duration: landEnd(i), fill: 'both', easing: 'linear' }));
+  /* 通行證的入口列是寬而矮的長條：環繞時以寬度 1.6 倍卡寬縮放（最多原尺寸），不壓成細線 */
+  const sOf = (f) => Math.min(1, (g.cardW * 1.6) / f.w);
+  M.keys.forEach((k, i) => A(k, cardFrames(i, { ...g, s: sOf(fins[i]) }, fins[i]), { duration: landEnd(i), fill: 'both', easing: 'linear' }));
   /* 殘影：每張卡兩層，落後 34／68ms，只在高速時浮現 */
   el.trails.textContent = '';
   M.keys.forEach((k, i) => GHOSTS.forEach(([lag, op]) => {
@@ -229,7 +232,7 @@ function buildHeavy(M) {
     n.className = 'intro-ghost';
     n.style.cssText = `left:${(f.x - f.w / 2).toFixed(2)}px;top:${(f.y - f.h / 2).toFixed(2)}px;width:${f.w.toFixed(2)}px;height:${f.h.toFixed(2)}px`;
     el.trails.appendChild(n);
-    A(n, ghostFrames(i, { ...g, s: g.cardW / f.w }, f, lag, op), { duration: GHOST_END, fill: 'both', easing: 'linear' });
+    A(n, ghostFrames(i, { ...g, s: Math.min(1, (g.cardW * 1.6) / f.w) }, f, lag, op), { duration: GHOST_END, fill: 'both', easing: 'linear' });
   }));
   el.ring.style.width = el.ring.style.height = `${(g.R * 2).toFixed(2)}px`;
   A(el.ring, ringFrames(g), { duration: RING_END, fill: 'both', easing: 'linear' });
@@ -359,9 +362,13 @@ export function enter(via = 'button') {
   const dx = L.left + L.width / 2 - (m.left + m.width / 2), dy = L.top + L.height / 2 - (m.top + m.height / 2), sc = L.width / m.width;
   const fly = A(el.mark, [{ transform: 'none' }, { transform: `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${sc.toFixed(4)})` }], { duration: TL.logoDur, delay: TL.logo, easing: 'cubic-bezier(0.7, 0, 0.15, 1)', fill: 'forwards' });
   fly.finished.then(() => { if (state !== 'play') return; root.classList.add('intro-landed'); el.mark.style.visibility = 'hidden'; }, () => {});
-  /* 「現在」列、頁尾、角落最後淡入 */
-  [$('.now'), $('.foot'), $('#corner')].filter(Boolean).forEach((n, j) =>
-    A(n, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: TL.restDur, delay: TL.rest + j * TL.restStagger, easing: EASE_OUT, fill: 'backwards' }));
+  /* 通行證紙面：入口落位前自出票口往下印出（只動 transform／opacity） */
+  const paper = $('.pass-paper');
+  if (paper) A(paper, [{ opacity: 0, transform: 'translateY(-36px) scaleY(.9)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: TL.land - 260, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'backwards' });
+  /* 分組標題、打孔線、免費資源、官方客服、本站設定最後依序淡入（總長不超過 400ms 的間隔） */
+  const rest = $$('[data-rest]'), rs = Math.min(TL.restStagger, 400 / Math.max(1, rest.length));
+  rest.forEach((n, j) =>
+    A(n, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: TL.restDur, delay: TL.rest + j * rs, easing: EASE_OUT, fill: 'backwards' }));
 
   /* 3. 切換狀態：動畫已接手每個元素的初始值，這一刻移除遮蔽不會閃 */
   root.classList.remove('intro-full', 'intro-hold');

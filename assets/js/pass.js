@@ -1,0 +1,150 @@
+/* B 通行證：首頁與面板的呈現層（不含任何資料、登入、追蹤邏輯）
+   - 進站印出：本裝置看過開場（data-intro="none"）時，通行證自出票口往下印出，各段依序「上墨」；捲動時每段在打孔線越過畫面時印出
+   - 按下：入口列在手指下方出現銅色聚光
+   - 面板：自點按的入口抽出（transform-origin 對準點按處）、該列票根撕下、點按處一團柔光；關閉時收回該列、票根接回
+   - 先逛逛（測驗結果頁）：捲到免費資源並亮一下
+   - 加入主畫面：App 安裝入口預留（瀏覽器提供安裝提示時顯示按鈕，否則顯示手動步驟；已安裝則隱藏入口）
+   只動 transform／opacity／filter；減少動態：不位移、不縮放，只淡入淡出 */
+import { $, $$, reduced } from './core.js?v=20261226b';
+import { inAppOf } from './track.js?v=20261226b';
+
+const root = document.documentElement;
+const EO = 'cubic-bezier(.23,1,.32,1)', EI = 'cubic-bezier(.55,0,1,.45)';
+const canAnimate = () => typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+const desk = () => { try { return matchMedia('(min-width:768px)').matches; } catch (e) { return false; } };
+
+/* ---------- 光塵：票根撕下時約 20 粒，1 秒內散盡 ---------- */
+function dust(r) {
+  if (reduced() || !canAnimate() || !r || !r.width) return;
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 20; i++) {
+    const d = document.createElement('i');
+    d.className = 'ps-dust'; d.setAttribute('aria-hidden', 'true');
+    d.style.left = `${(r.left - 2 + rnd() * 6).toFixed(1)}px`; d.style.top = `${(r.top + rnd() * r.height).toFixed(1)}px`;
+    document.body.appendChild(d);
+    const dx = 18 + rnd() * 54, dy = -30 + rnd() * 46, s = 0.6 + rnd() * 1.6;
+    const a = d.animate([
+      { opacity: 0, transform: `scale(${s})` },
+      { opacity: 1, transform: `translate(${dx * 0.4}px,${dy * 0.4}px) scale(${s})`, offset: 0.25 },
+      { opacity: 0, transform: `translate(${dx}px,${dy + 14}px) scale(${s * 0.3})` },
+    ], { duration: 700 + rnd() * 300, delay: 40 + rnd() * 160, easing: 'ease-out', fill: 'both' });
+    a.finished.then(() => d.remove(), () => d.remove());
+  }
+}
+
+/* ---------- 面板抽出／收回 ---------- */
+const stubOf = (el) => el && el.querySelector && el.querySelector(':scope > .ps-stub, :scope > .ps-bstub');
+let bloomEl = null;
+export function popFrom(sheet, from) {
+  const ok = from && document.contains(from) && from.getBoundingClientRect;
+  const r = ok ? from.getBoundingClientRect() : null;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const x = r && r.width ? r.left + r.width / 2 : vw / 2, y = r && r.height ? r.top + r.height / 2 : vh;
+  /* 面板版面位置（不含 transform）：手機貼底、電腦置中（translate -50%） */
+  const w = sheet.offsetWidth, h = sheet.offsetHeight;
+  const bx = desk() ? sheet.offsetLeft - w / 2 : sheet.offsetLeft, by = desk() ? sheet.offsetTop - h / 2 : sheet.offsetTop;
+  sheet.style.setProperty('--ox', `${(x - bx).toFixed(1)}px`);
+  sheet.style.setProperty('--oy', `${(y - by).toFixed(1)}px`);
+  sheet.classList.remove('pop'); void sheet.offsetWidth; sheet.classList.add('pop');
+  sheet.addEventListener('animationend', function done(e) { if (e.target !== sheet) return; sheet.classList.remove('pop'); sheet.removeEventListener('animationend', done); });
+  const st = stubOf(from);
+  if (st) { st.classList.add('is-torn'); dust(st.getBoundingClientRect()); }
+  if (!reduced() && canAnimate() && r) {
+    const layer = $('#layer');
+    if (!bloomEl) { bloomEl = document.createElement('i'); bloomEl.className = 'ps-bloom'; bloomEl.setAttribute('aria-hidden', 'true'); }
+    layer.insertBefore(bloomEl, layer.firstChild);
+    bloomEl.style.left = `${x - 5}px`; bloomEl.style.top = `${y - 5}px`;
+    bloomEl.animate([{ opacity: 0, transform: 'scale(1)' }, { opacity: 0.9, transform: 'scale(18)', offset: 0.3 }, { opacity: 0, transform: 'scale(46)' }],
+      { duration: 760, easing: 'ease-out', fill: 'both' });
+  }
+  /* 面板標題：自模糊中定焦（每個畫面只有這一個標題動） */
+  const h2 = sheet.querySelector('.sh-tt h2');
+  if (h2 && !reduced() && canAnimate()) h2.animate([{ opacity: 0, filter: 'blur(8px)', transform: 'translateY(.3em)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 520, delay: 140, easing: EO, fill: 'backwards' });
+}
+export function popClose(sheet, opener, instant) {
+  const st = stubOf(opener);
+  if (st) setTimeout(() => st.classList.remove('is-torn'), instant ? 0 : 200);   /* 票根接回 */
+}
+
+/* ---------- 進站印出／捲動上墨 ---------- */
+let io = null;
+export function inkAll() {
+  if (io) { io.disconnect(); io = null; }
+  $$('[data-ink]').forEach((n) => { n.classList.add('in'); n.style.removeProperty('transition-delay'); });
+  root.classList.add('ink-done');
+}
+function initInk() {
+  if (root.getAttribute('data-intro') !== 'none' || reduced() || !('IntersectionObserver' in window)) { inkAll(); return; }
+  root.classList.add('ink');
+  /* 通行證自出票口往下印出（只動 transform／opacity）；直播日期自模糊中定焦 */
+  if (canAnimate()) {
+    const paper = $('.pass-paper');
+    if (paper) paper.animate([{ opacity: 0, transform: 'translateY(-36px) scaleY(.9)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+    const d = $('#kl-date');
+    if (d) d.animate([{ opacity: 0, filter: 'blur(10px)', transform: 'translateY(.12em)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 900, delay: 240, easing: EO, fill: 'backwards' });
+  }
+  let batch = 0, t0 = 0;
+  io = new IntersectionObserver((ents) => {
+    const now = performance.now();
+    if (now - t0 > 400) { batch = 0; t0 = now; }
+    ents.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach((e) => {
+      const n = e.target;
+      n.style.transitionDelay = `${Math.min(batch, 12) * 36 + (performance.now() < 1500 ? 160 : 0)}ms`;
+      batch += 1;
+      n.classList.add('in');
+      io.unobserve(n);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  $$('[data-ink]').forEach((n) => io.observe(n));
+  root.addEventListener('intro:done', inkAll);
+}
+
+/* ---------- 按下：銅色聚光跟著手指 ---------- */
+function initPress() {
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest && e.target.closest('.ps-row,.ps-board,.ps-slot');
+    if (!t) return;
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--sx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    t.style.setProperty('--sy', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+  }, { passive: true });
+}
+
+/* ---------- 先逛逛：捲到免費資源並亮一下 ---------- */
+export function flashFree() {
+  const f = $('#free');
+  if (!f) return;
+  inkAll();
+  f.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+  f.classList.remove('is-flash'); void f.offsetWidth; f.classList.add('is-flash');
+  setTimeout(() => f.focus({ preventScroll: true }), reduced() ? 0 : 450);
+}
+
+/* ---------- 加入主畫面（App 安裝入口預留） ---------- */
+function initApp() {
+  const entry = $('#app-entry'), go = $('#app-go');
+  if (!entry) return;
+  let standalone = false;
+  try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { /* 忽略 */ }
+  if (standalone) { entry.hidden = true; return; }
+  const ua = navigator.userAgent || '';
+  const os = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/i.test(ua) ? 'android' : '';
+  if (os) $$('#app-steps [data-os]').forEach((li) => { li.hidden = li.dataset.os !== os; });
+  if (inAppOf(ua)) $('#app-inapp').hidden = false;
+  let deferred = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; go.hidden = false; });
+  addEventListener('appinstalled', () => { entry.hidden = true; go.hidden = true; });
+  go.addEventListener('click', async () => {
+    if (!deferred) return;
+    const d = deferred; deferred = null;
+    try { d.prompt(); await d.userChoice; } catch (e) { /* 使用者取消 */ }
+    go.hidden = true;
+  });
+}
+
+export function initPass() {
+  initInk();
+  initPress();
+  initApp();
+}

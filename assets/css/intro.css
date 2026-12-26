@@ -13,9 +13,7 @@
 html.intro-full .intro,html.intro-brief .intro,html.intro-play .intro{display:block}
 html.intro-brief .intro{pointer-events:none}
 html.intro-play .intro{cursor:default}
-html.intro-hold .mast,html.intro-hold .home,html.intro-hold .foot,html.intro-hold .corner,html.intro-hold .skip{opacity:0}
-/* 開場已接手首頁入場：關閉 v6 的入口鍵浮起，避免重播 */
-html[data-intro] .keys .k,html[data-intro] .now{animation:none}
+html.intro-hold .mast,html.intro-hold .home,html.intro-hold .pass-paper,html.intro-hold .ps-perf,html.intro-hold .ps-code,html.intro-hold .ps-after,html.intro-hold .corner,html.intro-hold .skip{opacity:0}
 
 /* ---------- 霧面底 ---------- */
 .intro-bg{position:absolute;inset:0;background:radial-gradient(120% 78% at 50% var(--my),#F0F0EE 0%,#E7E7E5 44%,#DADAD7 100%);background-color:var(--clay)}
@@ -76,10 +74,10 @@ html.intro-play body{background:transparent}                    /* 讓光軌層�
 html.intro-play .page{pointer-events:none}
 html.intro-play .mast .logo{opacity:0}                          /* Logo 飛抵版頭的那一格才換上真正的 Logo */
 html.intro-landed .mast .logo{opacity:1}
-html.intro-play .keys .k{will-change:transform,opacity}
+html.intro-play [data-land]{will-change:transform,opacity}
 /* 播放中入口卡疊在開場層（z-index 90）之上：環繞經過 Logo、Logo 飛往版頭時，Logo 都在卡片下方，不蓋住卡片文字
-   （.page／.home／.keys 不建立堆疊環境，卡片直接與 .intro 比較 z-index；結束移除 intro-play 即回到原本層級） */
-html.intro-play .keys .k{z-index:91}
+   （.page／.pass／.home／分組不建立堆疊環境，入口直接與 .intro 比較 z-index；結束移除 intro-play 即回到原本層級） */
+html.intro-play [data-land]{z-index:91}
 
 @media (prefers-reduced-motion:no-preference){
   /* 待機：Logo 緩緩浮現、Enter 隨後；光暈呼吸、光澤每 4.2 秒掃過一次 */
@@ -91,7 +89,7 @@ html.intro-play .keys .k{z-index:91}
   html.intro-full .intro-halo{animation:intro-breathe 3.6s ease-in-out 600ms infinite alternate both}
   html.intro-full .intro-sheen::before{animation:intro-sheen 4.2s cubic-bezier(.65,0,.35,1) 1.2s infinite}
   /* 落位咬合那一刻：每張黑曜石卡掠過一道反光（時間由 intro.js 依 TL 寫入 --ig-t／--ig-st） */
-  html.intro-play .keys .k::after{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:42%;z-index:-1;pointer-events:none;
+  html.intro-play [data-land]::after{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:42%;z-index:-1;pointer-events:none;
     background:linear-gradient(100deg,rgba(255,255,255,0),rgba(226,203,154,.22) 40%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0));
     transform:translateX(-140%) skewX(-18deg);animation:intro-k-sheen 380ms cubic-bezier(.3,0,.2,1) calc(var(--ig-t,1990ms) + var(--i,0) * var(--ig-st,36ms)) both}
 }

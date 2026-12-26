@@ -20,70 +20,6 @@
 .v6 .mast .cap{font-size:12.5px;letter-spacing:.26em}
 .home{display:flex;flex-direction:column;gap:16px}
 
-/* ---------- 現在：霧面凹槽 ---------- */
-.now{display:flex;align-items:center;gap:2px;padding:5px 5px 5px 14px;border-radius:999px;box-shadow:var(--dn);min-width:0}
-.now-k{flex:none;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;letter-spacing:.14em;color:var(--ink-2);padding-right:4px}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,66,61,.45)}70%,100%{box-shadow:0 0 0 7px rgba(200,66,61,0)}}
-.now-track{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
-.now-track::-webkit-scrollbar{display:none}
-.now-track li{flex:none;scroll-snap-align:start}
-.chip{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--ink);letter-spacing:.02em;white-space:nowrap;
-  background:var(--matte);box-shadow:3px 3px 7px rgba(150,150,146,.5),-3px -3px 7px rgba(255,255,255,.9);
-  transition-property:transform,box-shadow;transition-duration:var(--t-press);transition-timing-function:ease-out}
-.chip:active{transform:scale(.96);box-shadow:var(--matte-sink)}
-.chip b{font-weight:600;font-variant-numeric:tabular-nums}
-.chip svg.i{width:15px;height:15px}
-.cd{width:7px;height:7px;border-radius:50%;flex:none}
-.cd.onair{background:var(--onair)}
-.cd.gold{background:var(--champagne)}
-.now.is-live .chip .cd.onair,.k-live-on .dot{animation:pulse 1.6s var(--ease-out) infinite}
-
-/* ---------- 入口鍵（黑曜石；本頁唯一的強勢元素） ---------- */
-.keys{display:grid;gap:12px}
-.k{position:relative;isolation:isolate;overflow:hidden;display:grid;text-align:left;border-radius:var(--tile-r);cursor:pointer;
-  color:var(--obs-ink);background:var(--obs-glow),var(--obs-flow),var(--obs-body);box-shadow:var(--obs-rim),var(--obs-lift);
-  transition-property:transform,box-shadow;transition-duration:var(--t-press);transition-timing-function:ease-out;-webkit-tap-highlight-color:transparent}
-.k:active{transform:scale(.96);box-shadow:var(--obs-sink)}
-.k::before{height:28%;left:3%;right:3%;opacity:.5;border-radius:var(--tile-r) var(--tile-r) 50% 50%/var(--tile-r) var(--tile-r) 30% 30%}
-.k.k-off::before{opacity:1}
-.k-ic{width:26px;height:26px;stroke-width:1.5;color:var(--obs-gold)}
-.k-n{font-size:18px;font-weight:500;letter-spacing:.1em;line-height:1.25;white-space:nowrap}
-.k-s{font-size:13px;font-weight:400;letter-spacing:.01em;color:var(--obs-mute);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.k-s b{font-weight:500;color:var(--obs-ink);font-variant-numeric:tabular-nums}
-.k-s .gold{color:var(--obs-gold)}
-.k-s .dot{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#E0574F;vertical-align:1px}
-.k-go{width:16px;height:16px;stroke-width:1.8;color:var(--obs-mute);transition:transform var(--t-ui) var(--ease-out)}
-@media (hover:hover){
-  .k:hover{box-shadow:var(--obs-rim),0 14px 24px -10px rgba(12,12,18,.75),0 2px 4px rgba(12,12,18,.22),-5px -5px 12px rgba(255,255,255,.78)}
-  .k:hover .k-go{transform:translateX(3px);color:var(--obs-ink)}
-  .chip:hover,.fl:hover{color:var(--ink)}
-}
-/* 活動結束／無直播：鍵退為霧面（仍可點，導向替代去處） */
-.k.k-off{color:var(--ink);background:var(--matte);box-shadow:var(--matte-lift)}
-.k.k-off .k-ic{color:var(--ink-3)}
-.k.k-off .k-s,.k.k-off .k-go{color:var(--ink-3)}
-.k.k-off:active{box-shadow:var(--matte-sink)}
-
-/* 入口版面：2×3 方磚（電腦 3×2） */
-.keys{grid-template-columns:repeat(2,minmax(0,1fr))}
-.keys .k{min-height:146px;padding:16px 14px 15px 16px;grid-template-columns:minmax(0,1fr) auto;
-  grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"ic go" ". ." "n n" "s s";gap:0}
-.keys .k-ic{grid-area:ic}
-.keys .k-go{grid-area:go;align-self:start;margin-top:4px}
-.keys .k-n{grid-area:n;margin-top:14px}
-.keys .k-s{grid-area:s;margin-top:4px}
-
-/* ---------- 頁尾一行 ---------- */
-.foot{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;padding-top:4px}
-.fl{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--ink-2);letter-spacing:.02em;white-space:nowrap;
-  background:var(--matte);box-shadow:3px 3px 7px rgba(150,150,146,.5),-3px -3px 7px rgba(255,255,255,.9);
-  transition-property:transform,box-shadow;transition-duration:var(--t-press);transition-timing-function:ease-out}
-.fl:active{transform:scale(.96);box-shadow:var(--matte-sink)}
-.fl svg.i{width:15px;height:15px}
-.fl .en{color:var(--ink)}
-.fl-t{background:none;box-shadow:none;padding:0 6px;color:var(--ink-3)}
-.fl-t:active{box-shadow:none}
-
 /* ---------- 底部卡片 ---------- */
 html.sheet-open,html.sheet-open body{overflow:hidden}
 .sheet-layer{position:fixed;inset:0;z-index:70}
@@ -141,25 +77,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .lv.on .cd{animation:pulse 1.6s var(--ease-out) infinite}
 .lv-empty{font-size:15px;text-align:center;color:var(--ink-2);padding:6px 0}
 
-/* 追蹤動態 */
-.chs{display:flex;flex-direction:column;gap:12px}
-.chr{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:66px;padding:10px 12px 10px 18px;border-radius:24px;
-  background:var(--matte);box-shadow:var(--matte-lift);transition-property:transform,box-shadow;transition-duration:var(--t-press);transition-timing-function:ease-out}
-.chr:active{transform:scale(.96);box-shadow:var(--matte-sink)}
-.chr .lead{width:22px;height:22px;color:var(--ink-2)}
-.ct{display:flex;flex-direction:column;min-width:0}
-.ct b{font-size:15px;font-weight:500;letter-spacing:.06em}
-.ct > span{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bead.sm{width:40px;height:40px}
-.bead.sm svg{width:15px;height:15px;stroke-width:1.9}
-.pc-latest{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;margin:8px 4px 0;padding:8px 8px 8px 8px;border-radius:18px;box-shadow:var(--dn-sm);min-height:64px}
-.pc-latest img{width:48px;height:48px;border-radius:10px}
-.pc-x{display:flex;flex-direction:column;min-width:0}
-.pc-x small{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em}
-.pc-x small .en{margin-left:6px}
-.pc-t{font-size:14px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bead.play{color:var(--obs-gold)}
-
 /* 預約諮詢 */
 .path{display:flex;flex-direction:column;gap:14px}
 .path-h{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;letter-spacing:.08em;color:var(--ink)}
@@ -175,14 +92,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   .page.v6{max-width:1040px;gap:30px;padding-top:48px}
   .v6 .mast .logo{width:176px}
   .v6 .mast .cap{font-size:13.5px}
-  .now{align-self:center;max-width:100%}
-  .now-track{flex:none}
-  .keys{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-  .keys .k{min-height:196px;padding:26px 26px 24px}
-  .keys .k-ic{width:32px;height:32px}
-  .keys .k-n{font-size:24px}
-  .keys .k-s{font-size:14px;margin-top:6px}
-  .fl{font-size:13px}
   .sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(520px, calc(100% - 48px));max-height:min(86vh,760px);border-radius:32px;padding:0 26px;
     box-shadow:0 30px 60px -20px rgba(20,20,18,.45),0 8px 18px rgba(20,20,18,.12),inset 0 1px 0 rgba(255,255,255,.8);
     transform:translate(-50%,-48%) scale(.96);opacity:0;transition:transform var(--sheet-out) var(--ease-in),opacity var(--sheet-out) var(--ease-in)}
@@ -199,36 +108,19 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   .v6 .mast .logo{width:150px}
   .v6 .mast .cap{padding:0}
 }
-@media (max-width:359px){
-  .keys .k{padding:14px 13px 13px;min-height:108px}
-  .k-n{font-size:16.5px;letter-spacing:.06em}
-  .k-s{font-size:12px}
-}
 @media (max-height:700px) and (max-width:767px){
   .v6 .mast .logo{width:110px}
-  .keys .k{min-height:100px}
 }
-
-/* 入場：六顆鍵依序浮起一次（40ms 間隔、300ms、ease-out）；只動 transform／opacity */
-@media (prefers-reduced-motion:no-preference){
-  .keys .k{animation:k-in 300ms var(--ease-out) backwards;animation-delay:calc(var(--i,0) * 40ms + 80ms)}
-  .now{animation:k-in 300ms var(--ease-out) backwards}
-}
-@keyframes k-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){
   .sheet,.sheet-layer.on .sheet{transition:opacity 200ms linear!important;transform:none}
   .sheet-layer:not(.on) .sheet{opacity:0}
   @media (min-width:768px){ .sheet,.sheet-layer.on .sheet{transform:translate(-50%,-50%)} }
-  .now .cd,.k-s .dot,.lv.on .cd{animation:none!important}
 }
-@media (forced-colors:active){ .k,.chip,.chr,.sheet,.seg [role="tab"]{border:1px solid CanvasText} }
+@media (forced-colors:active){ .ps-row,.ps-board,.sheet,.seg [role="tab"]{border:1px solid CanvasText} }
 
-.k-s .sep{font-style:normal;margin:0 -.3em}
 .sh-top h2:focus{outline:none}
 .sh-top h2:focus-visible{outline:none}
-/* 窄螢幕：小字允許換成兩行，不截斷 */
-@media (max-width:379.98px){ .k-s{white-space:normal;overflow:visible} }
 
 /* 桌機：測驗票券在 520px 卡片內沿用手機的橫式票券（上下排列），不再兩欄並排把票身擠成直排字；字級僅小幅放大 */
 @media (min-width:768px){

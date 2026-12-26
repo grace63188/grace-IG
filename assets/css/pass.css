@@ -1,0 +1,332 @@
+/* =========================================================
+   校長IG中心｜B 通行證（全站換裝）
+   整頁是一張連續的通行證：紙面＝資訊、銅箔黑曜＝主要行動、票根＝前往；打孔線分組
+   夜色頁底、紙面票身、銅箔邊；面板＝自點按的入口抽出的第二張票
+   只動 transform／opacity／filter；減少動態：一律改為 200ms 淡入淡出
+   本檔最後載入，覆蓋 site.css／v6.css／v7.css 的首頁與面板外觀；測驗、票根、票券疊的版面沿用原檔
+   ========================================================= */
+
+:root{
+  --night:#0F1015; --night-2:#16171D;
+  --paper:#ECEAE4; --paper-hi:#F3F1EC; --paper-2:#E2DFD8;
+  --pr:rgba(28,28,27,.16);                 /* 紙面髮絲線 */
+  --perf:rgba(28,28,27,.3);                /* 打孔線 */
+  --cu:#A85B3C; --cu-hi:#F0C3A6; --cu-ink:#8E4A2F;
+  --slate:#45526B;
+  --foil:linear-gradient(115deg,#3A2A26 0%,#1D1D25 40%,#232838 100%);
+  --foil-rim:0 0 0 1px rgba(240,195,166,.8);
+  /* 動態 tokens */
+  --t-press:150ms; --t-ui:200ms; --t-move:240ms; --t-panel:520ms; --t-reveal:520ms; --t-hero:900ms;
+  --stagger:36ms; --stagger-g:60ms;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+html{background:var(--night)}
+body{background:radial-gradient(120% 60% at 80% 0%,#2A211D 0%,rgba(42,33,29,0) 60%),radial-gradient(90% 50% at 0% 100%,#1B2030 0%,rgba(27,32,48,0) 60%),var(--night);background-attachment:scroll;min-height:100svh}
+html.intro-play body{background:transparent}
+.skip{color:var(--paper)}
+
+/* ---------- 版面 ---------- */
+.page.pass-page{position:relative;overflow-x:clip;max-width:460px;margin:0 auto;padding:max(14px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));min-height:100svh}
+.pass-page .corner{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden}
+.ps-wrap{padding:0 2px}
+.pass{position:relative;color:var(--ink)}
+.pass-paper{position:absolute;inset:0;border-radius:26px;pointer-events:none;transform-origin:50% 0;
+  background:linear-gradient(180deg,var(--paper-hi) 0%,var(--paper) 30%,var(--paper-2) 100%);
+  box-shadow:0 0 0 1px rgba(240,195,166,.5),0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 #fff}
+.pass-paper::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(168,91,60,0),var(--cu-hi) 30%,var(--cu) 60%,rgba(168,91,60,0))}
+.pass .mast,.pass .home,.pass .ps-perf,.pass .ps-code{position:relative}
+
+/* 版頭：Logo（回到首頁）＋通行證名稱 */
+.pass .mast.ps-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 6px 14px}
+.pass .mast-h{display:block}
+.pass .mast .logo{width:112px;height:auto;display:block}
+.pass .home-link{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;border-radius:12px}
+.ps-name{text-align:right;font-size:10.5px;letter-spacing:.32em;color:var(--ink-3);line-height:1.7}
+.ps-name .en{display:block}
+.ps-name b{display:block;font-size:13px;letter-spacing:.2em;color:var(--ink);font-weight:500;white-space:nowrap}
+
+/* 分組 */
+.ps-sec{position:relative;padding:14px 20px 16px}
+.ps-gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:500;letter-spacing:.34em;color:var(--ink-3);margin-bottom:8px}
+.ps-gh .en{font-size:10.5px;font-weight:400;letter-spacing:.24em;color:#8D8B86}
+.ps-perf{display:block;height:0;border-top:2px dotted var(--perf);margin:0 20px}
+.ps-perf::before,.ps-perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 1px rgba(240,195,166,.35)}
+.ps-perf::before{left:-31px}.ps-perf::after{right:-31px}
+.ps-vp{flex:none;width:0;border-left:2px dotted var(--perf);margin:10px 0}
+
+/* ---------- 入口（共用：按下聚光、票根、卡面） ---------- */
+.ps-row,.ps-board,.ps-slot{position:relative;isolation:isolate;-webkit-tap-highlight-color:transparent;cursor:pointer;color:inherit;font:inherit;text-align:left;background:none;border:0;
+  transition:transform var(--t-press) var(--ease-out)}
+.ps-spot{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--t-ui) var(--ease-out);
+  background:radial-gradient(150px 70px at var(--sx,50%) var(--sy,50%),rgba(168,91,60,.24),rgba(168,91,60,0) 70%)}
+.ps-row:active,.ps-board:active,.ps-slot:active{transform:scale(.985)}
+.ps-row:active .ps-spot,.ps-board:active .ps-spot,.ps-slot:active .ps-spot{opacity:1;transition-duration:60ms}
+/* 卡面：開場環繞時入口是一張張小通行證（落位後淡去，回到紙面上的一列） */
+.ps-face{position:absolute;inset:0;z-index:-2;border-radius:14px;pointer-events:none;opacity:0;transition:opacity var(--t-panel) var(--ease-out);
+  background:linear-gradient(180deg,var(--paper-hi),var(--paper-2));box-shadow:0 0 0 1px rgba(240,195,166,.75),0 10px 24px rgba(0,0,0,.35)}
+html.intro-play .ps-face{opacity:1;transition:none}
+/* 開場落位的反光不得撐出橫向捲動（手機會因此縮放整個視窗） */
+html.intro-play [data-land]{overflow:hidden;border-radius:14px}
+/* 票根（入口列右側「前往／開始」）：按下先裂開、放開撕離；面板開著時保持撕下，關閉後接回 */
+.ps-stub,.ps-bstub{transition:transform var(--t-move) var(--ease-out),opacity var(--t-move) var(--ease-out);transform-origin:0 100%}
+.ps-row:active .ps-stub,.ps-board:active .ps-bstub{transform:translateX(3px) rotate(2deg)}
+.ps-stub.is-torn,.ps-bstub.is-torn{transform:translateX(22px) translateY(-4px) rotate(9deg);opacity:0;transition:transform 300ms var(--ease-in),opacity 300ms var(--ease-in)}
+
+/* 近期：直播主欄（登機證式）＋活動列 */
+.ps-board{display:flex;align-items:stretch;width:calc(100% + 16px);margin:0 -8px;padding:4px 0 6px 8px;border-radius:14px;min-height:132px}
+.ps-bm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.ps-board .kl-tag{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;letter-spacing:.28em;color:var(--ink-3);white-space:nowrap}
+.ps-board .kl-tag .sep{font-style:normal;margin:0 -.2em}
+.ps-board .kl-tag .ldot{margin:0 2px 0 1px;background:radial-gradient(circle at 35% 30%,#FF8C84,var(--onair) 60%)}
+.ps-board .kl-tag.on{color:var(--onair)}
+.ps-board .kl-date{display:block;margin-top:6px;font-family:var(--geo);font-size:64px;font-weight:300;line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ps-board .kl-date .dt{margin:0 .01em}
+.ps-board .kl-live{display:block;margin-top:10px;font-size:30px;font-weight:500;letter-spacing:.14em;color:var(--onair);line-height:1.15;white-space:nowrap}
+.ps-board .kl-tbd{display:block;margin-top:10px;font-size:24px;font-weight:300;letter-spacing:.14em;color:var(--ink-3);line-height:1.2;white-space:nowrap}
+.ps-f{display:flex;gap:20px;margin-top:10px}
+.ps-f[hidden]{display:none}
+.ps-fi small{display:block;font-size:10px;letter-spacing:.26em;color:#77756F}
+.ps-fi b{display:block;font-size:14.5px;font-weight:500;letter-spacing:.1em;color:var(--ink);margin-top:2px;white-space:nowrap}
+.ps-fi b i{font-style:normal;color:var(--cu-ink);font-family:var(--geo)}
+.ps-board .ps-vp{margin:6px 0}
+.ps-bstub{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;letter-spacing:.3em;color:#77756F;text-align:center}
+.ps-bstub small{font-size:11px;margin-right:-.3em}
+.ps-bstub b{font-size:15px;font-weight:500;letter-spacing:.2em;margin-right:-.2em;color:var(--ink)}
+.ps-go{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#2F313B,#0D0D11);color:var(--cu-hi);box-shadow:0 0 0 1px rgba(240,195,166,.7),0 6px 12px rgba(0,0,0,.28);transition:transform var(--t-ui) var(--ease-out)}
+.ps-go svg{width:16px;height:16px}
+.ps-board.k-off .ps-go{background:none;color:var(--ink-3);box-shadow:0 0 0 1px var(--perf)}
+.ps-slot{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:0 12px;border-radius:10px;border:1px dashed rgba(28,28,27,.32);font-size:12.5px;color:var(--ink-2);letter-spacing:.04em}
+.ps-slot[hidden]{display:none}
+.ps-slot-k{flex:none;font-weight:500;letter-spacing:.2em;color:var(--ink)}
+.ps-slot-s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-slot-s .cu{color:var(--cu-ink);font-weight:500}
+.ps-slot-s b{font-weight:500;font-variant-numeric:tabular-nums}
+.ps-slot svg{width:15px;height:15px;color:var(--cu)}
+
+/* 學院入口／自我測驗：入口列（高 62，整列可按，髮絲線分隔） */
+.ps-rows{display:flex;flex-direction:column}
+.ps-row{display:flex;align-items:stretch;gap:0;width:100%;min-height:62px;border-top:1px solid var(--pr);border-radius:0}
+.ps-rows > .ps-row:first-child{border-top:0}
+.ps-row .ps-no{flex:none;align-self:center;width:28px;font-size:11px;letter-spacing:.1em;color:var(--cu-ink)}
+.ps-tx{flex:1;min-width:0;align-self:center;display:flex;flex-direction:column;padding:8px 8px 8px 0}
+.ps-tx b{font-size:17px;font-weight:500;letter-spacing:.14em;line-height:1.3;white-space:nowrap}
+.ps-s{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-s .sep{font-style:normal}
+.ps-stub{flex:none;width:72px;display:grid;place-items:center;font-size:13px;font-weight:500;letter-spacing:.26em;text-indent:.26em;color:var(--slate)}
+/* 前往官網：銅箔黑曜（本組最強調），顯示網址 */
+.ps-row.is-hero{min-height:72px;margin:0 -8px 6px;width:calc(100% + 16px);padding-left:8px;border:0;border-radius:14px;color:#F3F0EA;overflow:hidden;
+  background:var(--foil);box-shadow:var(--foil-rim),0 10px 22px rgba(30,20,16,.35)}
+.ps-row.is-hero::before{content:"";position:absolute;top:0;bottom:0;left:30%;width:26%;z-index:-1;pointer-events:none;transform:skewX(-20deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,236,214,.13),rgba(255,255,255,0))}
+.ps-row.is-hero .ps-no{color:var(--cu-hi)}
+.ps-row.is-hero .ps-s{color:var(--cu-hi);font-size:12px;letter-spacing:.04em}
+.ps-row.is-hero .ps-vp{border-color:rgba(240,195,166,.6)}
+.ps-row.is-hero .ps-stub{width:80px;color:var(--cu-hi)}
+.ps-row.is-hero .ps-spot{background:radial-gradient(150px 70px at var(--sx,50%) var(--sy,50%),rgba(240,195,166,.22),rgba(240,195,166,0) 70%)}
+.ps-row.is-hero + .ps-row{border-top:0}
+@media (hover:hover){
+  .ps-row:hover:not(.is-hero){background:rgba(28,28,27,.035)}
+  .ps-row:hover .ps-stub{color:var(--cu)}
+  .ps-row.is-hero:hover .ps-stub{color:#FFE0CB}
+  .ps-row:hover .ps-stub,.ps-board:hover .ps-go{transform:translateX(3px)}
+  .ps-slot:hover svg{transform:translateX(3px)}
+}
+
+/* 免費資源：一鍵外連 */
+.ps-res{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;list-style:none}
+.ps-res li{min-width:0;border-top:1px solid var(--pr)}
+.ps-res li:nth-child(-n+2){border-top:0}
+.ps-res a{display:flex;align-items:center;gap:9px;min-height:46px;font-size:14px;letter-spacing:.08em;color:var(--ink);white-space:nowrap;transition:transform var(--t-press) var(--ease-out)}
+.ps-res a > svg:first-child{width:18px;height:18px;color:var(--ink-3)}
+.ps-res .ps-ext{margin-left:auto;width:14px;height:14px;color:var(--cu);transition:transform var(--t-ui) var(--ease-out)}
+.ps-res a:active{transform:scale(.97)}
+@media (hover:hover){ .ps-res a:hover .ps-ext{transform:translate(2px,-2px)} }
+.ps-free .pc-latest{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 10px 10px 10px;border-radius:12px;background:rgba(28,28,27,.055);box-shadow:none;min-height:60px;transition:transform var(--t-press) var(--ease-out)}
+.ps-free .pc-latest[hidden]{display:none}
+.ps-free .pc-latest:active{transform:scale(.985)}
+.ps-free .pc-latest img{width:40px;height:40px;border-radius:8px;flex:none}
+.ps-free .pc-x{flex:1;min-width:0;display:flex;flex-direction:column}
+.ps-free .pc-x small{font-size:10px;letter-spacing:.22em;color:#77756F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-free .pc-x small .en{margin-left:0}
+.ps-free #pc-meta:not(:empty)::before{content:"・"}
+.ps-free .pc-t{font-size:13.5px;font-weight:500;line-height:1.35;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-play{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#17181E;color:var(--cu-hi)}
+.ps-play svg{width:14px;height:14px}
+.ps-play svg{fill:currentColor;stroke:none;margin-left:2px}
+/* 先逛逛：捲到免費資源時亮一下 */
+.ps-free:focus{outline:none}
+.ps-free::after{content:"";position:absolute;inset:4px 8px;border-radius:16px;pointer-events:none;opacity:0;box-shadow:0 0 0 1.5px rgba(168,91,60,.7),0 0 26px rgba(240,195,166,.55)}
+.ps-free.is-flash::after{animation:ps-flash 1600ms var(--ease-out) 300ms both}
+@keyframes ps-flash{0%{opacity:0}20%{opacity:1}60%{opacity:1}100%{opacity:0}}
+
+/* 條碼收尾 */
+.ps-code{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 18px}
+.ps-bars{display:block;height:28px;width:min(150px,42%);opacity:.75;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 13px,transparent 13px 15px)}
+.ps-code span{font-size:10px;letter-spacing:.3em;color:#77756F;white-space:nowrap}
+
+/* ---------- 通行證之外：官方客服、本站設定 ---------- */
+.ps-after{padding:22px 6px 0;color:#D9D5CD}
+.ps-after .ps-gh{color:#B3AFA7;margin-bottom:10px}
+.ps-lns{display:flex;gap:8px}
+.ps-ln{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 0;font-size:12.5px;letter-spacing:.04em;color:#E9E5DD;white-space:nowrap;position:relative;
+  transition:transform var(--t-press) var(--ease-out)}
+.ps-ln::before{content:"";position:absolute;left:0;right:0;top:4px;bottom:4px;border-radius:10px;border:1px solid rgba(240,195,166,.42);transition:opacity var(--t-ui) var(--ease-out)}
+.ps-ln::after{content:"";position:absolute;left:0;right:0;top:4px;bottom:4px;border-radius:10px;background:rgba(240,195,166,.14);opacity:0;transition:opacity var(--t-press) var(--ease-out)}
+.ps-ln svg{width:14px;height:14px;color:var(--cu-hi);fill:currentColor;stroke:none}
+.ps-ln:active{transform:scale(.97)}
+.ps-ln:active::after{opacity:1}
+@media (hover:hover){ .ps-ln:hover::after{opacity:.55} }
+.ps-cap{text-align:center;font-size:11.5px;color:#A7A39B;letter-spacing:.06em;margin-top:6px}
+.ps-util{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-top:16px;list-style:none}
+.ps-util li[hidden]{display:none}
+.ps-util button,.ps-util a{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 6px;font:inherit;font-size:12px;letter-spacing:.08em;color:#A39F97;background:none;border:0;cursor:pointer;border-radius:10px;transition:transform var(--t-press) var(--ease-out)}
+.ps-util svg{width:14px;height:14px}
+.ps-util button:active,.ps-util a:active{transform:scale(.95)}
+@media (hover:hover){ .ps-util button:hover,.ps-util a:hover{color:#E9E5DD} }
+.ps-snd-i{display:grid;width:14px;height:14px}
+.ps-snd-i svg{grid-area:1/1;transition:opacity var(--t-ui) var(--ease-out),transform var(--t-ui) var(--ease-out)}
+.ps-snd .s-off,.ps-snd.off .s-on{opacity:0;transform:scale(.4)}
+.ps-snd.off .s-off{opacity:1;transform:none}
+
+/* 鍵盤焦點：銅色 2px、外推 3px（夜色上改用淺銅） */
+.ps-row:focus-visible,.ps-board:focus-visible,.ps-slot:focus-visible,.ps-res a:focus-visible,.pc-latest:focus-visible,.pass .home-link:focus-visible{outline:2px solid var(--cu);outline-offset:3px}
+.ps-ln:focus-visible,.ps-util button:focus-visible,.ps-util a:focus-visible{outline:2px solid var(--cu-hi);outline-offset:3px}
+
+/* ---------- 進站印出（本裝置看過開場時）：各段依序上墨；捲動時打孔線越過畫面才印出 ---------- */
+@media (prefers-reduced-motion:no-preference){
+  html[data-intro="none"]:not(.ink-done) [data-ink]:not(.in){opacity:0;transform:translateY(12px);filter:blur(3px);animation:ps-failsafe 1ms linear 6s forwards}
+  html.ink [data-ink]{transition:opacity var(--t-reveal) var(--ease-out),transform var(--t-reveal) var(--ease-out),filter var(--t-reveal) var(--ease-out)}
+  html.ink [data-ink].in{opacity:1;transform:none;filter:none}
+}
+@keyframes ps-failsafe{to{opacity:1;transform:none;filter:none}}
+
+/* ---------- 開場：環繞中的小通行證、殘影 ---------- */
+.intro-ghost{border-radius:14px;background:linear-gradient(180deg,rgba(243,241,236,.9),rgba(226,223,216,.9));box-shadow:0 0 0 1px rgba(240,195,166,.6)}
+
+/* =========================================================
+   面板：第二張票自點按的入口抽出
+   ========================================================= */
+.scrim{background:rgba(8,8,11,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity var(--t-move) var(--ease-in)}
+.sheet-layer.on .scrim{transition:opacity 360ms var(--ease-out)}
+.ps-bloom{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,244,226,.95) 0%,rgba(240,195,166,.55) 28%,rgba(240,195,166,0) 70%)}
+.ps-dust{position:fixed;z-index:95;width:4px;height:4px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,#FFF6E6,var(--cu-hi) 55%,rgba(240,195,166,0))}
+.sheet{--base:translateY(var(--drag,0px));left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom, 0px));max-height:calc(100% - 30px - env(safe-area-inset-top,0px));border-radius:24px;
+  padding-left:20px;padding-right:20px;color:var(--ink);
+  background:linear-gradient(180deg,var(--paper-hi),var(--paper-2));box-shadow:0 0 0 1px rgba(240,195,166,.6),0 30px 70px rgba(0,0,0,.6);
+  transform-origin:var(--ox,50%) var(--oy,100%);
+  transform:var(--base) scale(.94,.14);opacity:0;transition:transform var(--t-move) var(--ease-in),opacity var(--t-move) var(--ease-in)}
+.sheet::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,rgba(168,91,60,0),var(--cu-hi) 30%,var(--cu) 60%,rgba(168,91,60,0))}
+.sheet-layer.on .sheet{transform:var(--base);opacity:1;transition:transform var(--t-panel) var(--ease-out),opacity 200ms var(--ease-out)}
+.sheet-layer.on .sheet.pop{animation:ps-pop var(--t-panel) var(--ease-out) backwards}
+@keyframes ps-pop{0%{opacity:0;transform:var(--base) scale(.94,.14)}72%{opacity:1;transform:var(--base) scale(1.012,1.008)}100%{opacity:1;transform:var(--base)}}
+.grab{background:rgba(28,28,27,.16);box-shadow:none;width:40px;height:4px}
+.sh-top{padding:12px 0 12px;align-items:flex-end;border-bottom:2px dotted var(--perf);margin-bottom:6px;position:relative}
+.sh-top::before,.sh-top::after{content:"";position:absolute;bottom:-11px;width:20px;height:20px;border-radius:50%;background:#0B0B0E}
+.sh-top::before{left:-31px}.sh-top::after{right:-31px}
+.rite .sh-top{border-bottom:0;margin-bottom:0}
+.rite .sh-top::before,.rite .sh-top::after{display:none}
+.sh-tt{min-width:0}
+.sh-k{font-size:11px;letter-spacing:.3em;color:#77756F;margin-bottom:4px;white-space:nowrap}
+.sh-top h2{font-size:24px;font-weight:500;letter-spacing:.16em;line-height:1.25}
+.sh-top .sub{font-size:12.5px;color:var(--ink-3)}
+.sh-body{padding-top:14px;margin:0 -20px;padding-left:20px;padding-right:20px}
+.note{color:var(--ink-3)}
+.ps-note{font-size:11.5px;text-align:left;letter-spacing:.04em}
+
+/* 圓鈕：髮絲線框（關閉、音效、測驗關閉） */
+.sheet .x,.qz-top .qz-close,.qz-top .snd{width:44px;height:44px;background:none;color:var(--ink);box-shadow:none;border-radius:50%}
+.sheet .x::before,.qz-top .qz-close::before,.qz-top .snd::before{left:2px;right:2px;top:2px;bottom:2px;height:auto;border-radius:50%;background:none;border:1px solid rgba(28,28,27,.3);opacity:1;transform:none;z-index:-1}
+.sheet .x::after,.qz-top .qz-close::after,.qz-top .snd::after{content:"";position:absolute;inset:2px;border-radius:50%;background:rgba(28,28,27,.12);opacity:0;z-index:-1;transition:opacity var(--t-press) ease-out}
+.sheet .x:active,.qz-top .qz-close:active,.qz-top .snd:active{transform:scale(.95);box-shadow:none}
+.sheet .x:active::after,.qz-top .qz-close:active::after,.qz-top .snd:active::after{opacity:1}
+@media (hover:hover){ .sheet .x:hover::after,.qz-top .qz-close:hover::after,.qz-top .snd:hover::after{opacity:.5} }
+.qz-top .snd.off{background:none;color:var(--ink-3)}
+.sheet .x:focus-visible,.qz-top .qz-close:focus-visible,.qz-top .snd:focus-visible{outline:2px solid var(--cu);outline-offset:3px}
+
+/* 主要行動：銅箔邊黑曜（高 56、圓角 14），滑過光掃、箭頭磁吸 4px、按下 0.97 */
+.cta.cta-main,.gl-ink.cta{min-height:56px;border-radius:14px;padding:0 10px 0 20px;color:#F5F1E9;background:var(--foil);box-shadow:var(--foil-rim),0 10px 20px rgba(30,20,16,.3);letter-spacing:.12em}
+.cta.cta-main::before,.gl-ink.cta::before{display:none}
+.cta.cta-main .go,.gl-ink.cta .go{width:36px;height:36px;border-radius:50%;background:none;color:var(--cu-hi);box-shadow:inset 0 0 0 1px rgba(240,195,166,.6)}
+.cta.cta-main:active,.gl-ink.cta:active{transform:scale(.97);box-shadow:var(--foil-rim),0 3px 6px rgba(30,20,16,.3),inset 0 2px 10px rgba(0,0,0,.6)}
+.cta.cta-main::after,.gl-ink.cta::after{z-index:0;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,236,214,.3),rgba(255,255,255,0));transform:translateX(-120%) skewX(-20deg)}
+@media (hover:hover){
+  .cta.cta-main:hover,.gl-ink.cta:hover{box-shadow:0 0 0 1px var(--cu-hi),0 14px 26px rgba(30,20,16,.38)}
+  .cta.cta-main:hover::after,.gl-ink.cta:hover::after{opacity:1;transform:translateX(330%) skewX(-20deg);transition:transform 700ms var(--ease-out),opacity 200ms}
+  .cta.cta-main:hover .go,.gl-ink.cta:hover .go{transform:translateX(4px);background:rgba(240,195,166,.14)}
+}
+.cta.cta-main:focus-visible,.cta:focus-visible{outline:2px solid var(--cu);outline-offset:3px}
+.cta .lead{color:var(--cu-hi)}
+/* 次要行動：紙面髮絲線 */
+.cta.cta-sec,.cta.cta-sub,.gl-clear.cta{border-radius:14px;color:var(--ink);background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 1px rgba(28,28,27,.22)}
+.cta.cta-sec::before,.cta.cta-sub::before,.gl-clear.cta::before{display:none}
+.cta.cta-sec .go,.cta.cta-sub .go,.gl-clear.cta .go{background:none;color:var(--cu);box-shadow:inset 0 0 0 1px rgba(168,91,60,.45)}
+.cta.cta-sec .lead,.cta.cta-sub .lead{color:var(--ink-3)}
+.cta.cta-sec:active,.cta.cta-sub:active,.gl-clear.cta:active{transform:scale(.97);box-shadow:inset 0 0 0 1px rgba(28,28,27,.3);background:rgba(168,91,60,.08)}
+
+/* 面板內的凹槽與分頁：紙面化 */
+.sheet .well,.sheet .lvx{box-shadow:inset 0 0 0 1px var(--pr);background:rgba(255,255,255,.28)}
+.seg{box-shadow:none;border-radius:12px;padding:4px;background:rgba(28,28,27,.06)}
+.seg [role="tab"]{min-height:44px;border-radius:9px;font-size:14px;letter-spacing:.12em}
+.seg [aria-selected="true"]{color:#F5F1E9;background:var(--foil);box-shadow:var(--foil-rim)}
+.seg [role="tab"]:focus-visible{outline:2px solid var(--cu);outline-offset:2px}
+
+/* 加入主畫面（預留） */
+.app-lead{font-size:14px;color:var(--ink-2);letter-spacing:.04em;line-height:1.7}
+.app-steps{list-style:none;display:flex;flex-direction:column}
+.app-steps li{display:flex;align-items:center;gap:14px;min-height:56px;border-top:1px solid var(--pr);font-size:14px;letter-spacing:.04em}
+.app-steps li:first-child{border-top:0}
+.app-steps li[hidden]{display:none}
+.app-steps li > .en{flex:none;width:34px;font-size:24px;font-weight:300;color:var(--cu-ink)}
+.app-steps svg{width:16px;height:16px;vertical-align:-3px;margin-left:4px;color:var(--slate)}
+
+/* 測驗覆蓋層：紙面底；標題列與頁面同色，下緣一道打孔線 */
+.quiz{background:#EFEDE8}
+.qz-top{background:#EFEDE8;box-shadow:0 1px 0 rgba(28,28,27,.08)}
+
+/* ---------- 電腦版 ---------- */
+@media (min-width:768px){
+  .page.pass-page{max-width:480px;padding-top:40px}
+  .sheet{--base:translate(-50%,-50%);left:50%;right:auto;top:50%;bottom:auto;width:min(520px, calc(100% - 48px));border-radius:26px;padding-left:26px;padding-right:26px}
+  .sheet-layer.on .sheet{transform:var(--base)}
+  .sh-body{margin:0 -26px;padding-left:26px;padding-right:26px}
+  .sh-top::before{left:-37px}.sh-top::after{right:-37px}
+}
+
+/* ---------- 窄螢幕（320） ---------- */
+@media (max-width:359.98px){
+  .page.pass-page{padding-left:10px;padding-right:10px}
+  .ps-s{letter-spacing:0}
+  .pass .mast.ps-top{padding:16px 16px 4px 10px}
+  .pass .mast .logo{width:96px}
+  .ps-sec{padding:12px 16px 14px}
+  .ps-perf{margin:0 16px}
+  .ps-perf::before{left:-27px}.ps-perf::after{right:-27px}
+  .ps-board .kl-date{font-size:52px}
+  .ps-f{gap:12px}
+  .ps-fi b{font-size:13.5px;letter-spacing:.06em}
+  .ps-bstub{width:70px}
+  .ps-tx b{font-size:16px;letter-spacing:.1em}
+  .ps-stub{width:60px;letter-spacing:.18em;text-indent:.18em}
+  .ps-row.is-hero .ps-stub{width:64px}
+  .ps-res{column-gap:12px}
+  .ps-res a{font-size:13px;letter-spacing:.04em;gap:7px}
+  .ps-code{padding:12px 16px 16px}
+  .ps-ln{font-size:11.5px;gap:5px;letter-spacing:0}
+  .ps-util{gap:0 2px}
+  .ps-util button,.ps-util a{font-size:11.5px;letter-spacing:.04em;padding:0 4px}
+  .sheet{left:6px;right:6px;padding-left:16px;padding-right:16px}
+  .sh-body{margin:0 -16px;padding-left:16px;padding-right:16px}
+  .sh-top::before{left:-27px}.sh-top::after{right:-27px}
+}
+
+/* ---------- 減少動態：不位移、不縮放，只淡入淡出 ---------- */
+@media (prefers-reduced-motion:reduce){
+  .sheet,.sheet-layer.on .sheet{transform:var(--base)!important;transition:opacity 200ms linear!important;animation:none!important}
+  .ps-row,.ps-board,.ps-slot,.ps-res a,.ps-ln,.ps-util button,.ps-util a,.pc-latest{transition:none}
+  .ps-row:active,.ps-board:active,.ps-slot:active,.ps-res a:active,.ps-ln:active,.ps-util button:active,.ps-util a:active,.pc-latest:active{transform:none}
+  .ps-stub,.ps-bstub,.ps-stub.is-torn,.ps-bstub.is-torn,.ps-row:active .ps-stub,.ps-board:active .ps-bstub{transform:none;transition:opacity 200ms linear}
+  .ps-free.is-flash::after{animation:ps-flash-r 1200ms linear both}
+  .scrim{transition:opacity 200ms linear!important}
+}
+@keyframes ps-flash-r{0%,100%{opacity:0}30%,70%{opacity:1}}

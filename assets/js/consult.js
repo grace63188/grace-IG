@@ -11,8 +11,8 @@
      存根外連 consult.item.<項目 id>（外連，data-ev 由 track.js 自動收集）
      翻到某張票 consult.item.<項目 id>（畫面，v＝翻閱方式；同一頁面每個項目只記一次）
    - 動畫皆為 CSS（transform／opacity），JS 只換位置變數與類別 */
-import { esc, safeUrl, reduced } from './core.js?v=20261226a';
-import { track } from './track.js?v=20261226a';
+import { esc, safeUrl, reduced } from './core.js?v=20261226b';
+import { track } from './track.js?v=20261226b';
 
 export const LIST_URL = 'https://www.graceschool.com.tw/web/product/consult_course_list.jsp';
 const RM = { get matches() { return reduced(); } };

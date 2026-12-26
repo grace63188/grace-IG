@@ -1,22 +1,25 @@
-/* v6 進入點：首頁「現在」凹槽＋六顆入口鍵＋底部卡片
+/* v6 進入點：首頁通行證（B）＋面板（自點按的入口抽出）
+   B 通行證：近期（直播、活動）→ 學院入口 → 自我測驗 → 免費資源（首頁直接外連）→ 官方客服 → 本站設定；呈現與動態見 pass.css／pass.js
    時效規則沿用 v5 timed.js：
    - 活動過 end → 「現在」移除該則；入口鍵退為霧面「目前無進行中活動」，卡片改導向校長 IG；尚未開始則倒數到 start
    - 直播只取台北日期未過完的場次；只顯示日期與星期（不顯示時間），開播日當天顯示「今天開播」；全無 → 入口鍵顯示「即將公布」
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261226a';
-import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261226a';
-import { initQuiz } from './quiz.js?v=20261226a';
-import { initTickets } from './ticket.js?v=20261226a';
-import { loadConfig } from './config.js?v=20261226a';
-import { initSound, sfx } from './sound.js?v=20261226a';
-import { initTracking, track } from './track.js?v=20261226a';
-import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261226a';
-import { initGate, errText } from './gate.js?v=20261226a';
-import { initIntro } from './intro.js?v=20261226a';
-import { initEnroll } from './enroll.js?v=20261226a';
-import { renderConsult } from './consult.js?v=20261226a';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261226b';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261226b';
+import { initQuiz } from './quiz.js?v=20261226b';
+import { initTickets } from './ticket.js?v=20261226b';
+import { loadConfig } from './config.js?v=20261226b';
+import { initSound, sfx } from './sound.js?v=20261226b';
+import { initTracking, track } from './track.js?v=20261226b';
+import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261226b';
+import { initGate, errText } from './gate.js?v=20261226b';
+import { initIntro } from './intro.js?v=20261226b';
+import { initEnroll } from './enroll.js?v=20261226b';
+import { renderConsult } from './consult.js?v=20261226b';
+import { replay as replayIntro } from './intro.js?v=20261226b';
+import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261226b';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -45,6 +48,7 @@ function openSheet(name, from, { ritual = false } = {}) {
   } else opener = from || document.activeElement;
   cur = next;
   next.hidden = false;
+  if (layer.hidden) popFrom(next, opener);                                 /* 面板自點按的入口抽出（pass.js） */
   next.querySelector('.sh-body').scrollTop = 0;
   if (layer.hidden) {
     layer.hidden = false;
@@ -65,6 +69,7 @@ function openSheet(name, from, { ritual = false } = {}) {
 function closeSheet(instant, via) {
   if (!cur) return;
   const s = cur; cur = null;
+  popClose(s, opener, instant);
   if (via) track(`sheet.${s.id.slice(2)}.close`, 'close', { via });
   layer.classList.remove('on');
   s.style.removeProperty('--drag');
@@ -81,6 +86,7 @@ function initSheets() {
     if (o) {
       e.preventDefault();
       if (o.classList.contains('k')) sfx('key');
+      if (o.dataset.open === 'study') studyTab(o.dataset.tab || 'academy');
       openSheet(o.dataset.open, cur ? opener : o); return;
     }
     if (e.target.closest('[data-close]')) closeSheet(false, 'button');
@@ -128,12 +134,15 @@ function initSheets() {
   });
 }
 
-/* ---------- 前往上課：分頁 ---------- */
-let studyTab = () => {};                                            /* 前往上課切換分頁：'academy'／'sampler' */
+/* ---------- 正式入學／體驗課程：同一張面板兩個分頁（首頁兩個入口各自預選） ---------- */
+let studyTab = () => {};                                            /* 切換分頁：'academy'／'sampler' */
+const STUDY = { 't-acad': ['正式入學', '02'], 't-samp': ['體驗課程', '04'] };
 function initTabs() {
   const tabs = $$('#s-study [role="tab"]');
   const sel = (t, focus) => {
     tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; });
+    const [h, no] = STUDY[t.id] || STUDY['t-acad'];
+    $('#s-study-h').textContent = h; $('#s-study-no').textContent = no;
     if (focus) t.focus();
   };
   tabs.forEach((t, i) => {
@@ -178,10 +187,9 @@ function paintCampaign(t) {
   const list = campaigns.filter((c) => Number.isFinite(ts(c.end)) && ts(c.end) > t).sort((a, b) => ts(a.end) - ts(b.end));
   const key = $('#k-event');
   const has = list.length > 0;
-  $('#now-event').hidden = !has;
+  key.hidden = !has;                                                       /* 首頁只在活動期間顯示 */
   $('#ev-on').hidden = !has; $('#ev-off').hidden = has;
-  key.classList.toggle('k-off', !has);
-  if (!has) { $('#k-event-s').textContent = '目前無進行中活動'; return; }
+  if (!has) return;
   const c = list[0], start = ts(c.start), end = ts(c.end);
   const before = Number.isFinite(start) && t < start;
   const target = before ? start : end;
@@ -190,14 +198,10 @@ function paintCampaign(t) {
   const hh = Math.floor(r / 3600); r -= hh * 3600;
   const mm = Math.floor(r / 60), ss = r - mm * 60;
   const title = c.title || '限時活動';
-  /* 入口鍵與「現在」：剩 X 天（不足 1 天顯示時:分） */
+  /* 首頁活動列：剩 X 天（不足 1 天顯示時:分） */
   const left = d >= 1 ? `剩 <b class="en">${d}</b> 天` : `剩 <b class="en">${pad(hh)}:${pad(mm)}</b>`;
-  const html = before ? `<span class="gold">${esc(title)}</span> <b class="en">${d}</b> 天後開始` : `<span class="gold">${esc(title)}</span> ${left}`;
+  const html = before ? `<span class="cu">${esc(title)}</span> <b class="en">${d}</b> 天後開始` : `<span class="cu">${esc(title)}</span> ${left}`;
   const ks = $('#k-event-s'); if (ks.innerHTML !== html) ks.innerHTML = html;
-  $('#now-event-n').textContent = title;
-  const nb = $('#now-event-l');
-  const nh = before ? `<b class="en">${d}</b> 天後開始` : left;
-  if (nb.innerHTML !== nh) nb.innerHTML = nh;
   if (cur && cur.id === 's-event') {
     tickClock(t);
     $('#ev-name').textContent = title;
@@ -224,9 +228,8 @@ function paintLive(t) {
   if (k === liveKey) return;
   const first = liveKey === '';
   liveKey = k;
-  $('.now').classList.toggle('is-live', on);
   const key = $('#k-live'), dot = $('#kl-dot'), box = $('#lv-box');
-  key.classList.toggle('k-off', !L); key.classList.toggle('obs', !!L); key.classList.toggle('kl-on', on);
+  key.classList.toggle('k-off', !L); key.classList.toggle('kl-on', on);
   if (!first) { key.classList.remove('kl-in'); void key.offsetWidth; key.classList.add('kl-in'); }   /* 換場次時日期再淡入一次 */
   dot.hidden = !L; dot.classList.toggle('on', on);
   $('#kl-tag').classList.toggle('on', on);
@@ -239,26 +242,26 @@ function paintLive(t) {
   ['#lv-k', '#lv-note', '#lv-days'].forEach((s) => { $(s).hidden = !L; });
   if (!L) { $('#lv-list').hidden = true; $('#lv-list-ol').innerHTML = ''; listKey = ''; }
   const date = $('#kl-date'), when = $('#kl-when'), ld = $('#lv-date');
+  $('#kl-f').hidden = !L;
   if (!L) {
-    $('#now-live').hidden = true;
-    $('#kl-tag-t').textContent = '下次開播';
+    $('#kl-tag-t').textContent = '下次開播時間';
+    $('#kl-name').textContent = 'IG直播';
     date.className = 'kl-tbd'; date.textContent = '即將公布';
-    when.className = 'k-off-s'; when.textContent = '下次開播時間';
+    when.textContent = '';
     key.setAttribute('aria-label', '收看直播：下次開播時間即將公布');
     ld.className = 'lv-tbd'; ld.textContent = '下次開播時間即將公布';
     return;
   }
   const p = tpe(x.slot.day), name = (typeof e.title === 'string' && e.title.trim()) || 'IG直播';
-  if ($('#now-live').hidden) { $('#now-live').hidden = false; $('#now-track').scrollLeft = 0; }   /* 直播項重新出現在最前面：捲軸對齊會留在原項，改回開頭 */
-  $('#now-live-t').textContent = L.chip;
-  $('#now-live-n').textContent = name;
+  $('#kl-name').textContent = name;
   $('#lv-name').textContent = name;
-  when.className = 'kl-when'; when.textContent = L.keyWhen;
+  when.textContent = L.keyWhen;
+  $('#kl-days').innerHTML = on ? '今天' : `還有 <i class="en">${L.days}</i> 天`;
   key.setAttribute('aria-label', L.keyLabel);
-  $('#kl-tag-t').textContent = on ? 'TODAY' : '下次開播';
+  $('#kl-tag-t').textContent = on ? '今天開播' : '下次開播';
   if (on) { date.className = 'kl-live'; date.textContent = '今天開播'; }
-  else { date.className = 'kl-date gold-num en'; date.innerHTML = `${pad(p.mo)}<span class="dt">.</span>${pad(p.d)}`; }
-  $('#lv-state').textContent = on ? 'TODAY' : '下次開播';
+  else { date.className = 'kl-date en'; date.innerHTML = `${pad(p.mo)}<span class="dt">.</span>${pad(p.d)}`; }
+  $('#lv-state').textContent = on ? '今天開播' : '下次開播';
   ld.className = 'big-date en'; ld.innerHTML = `<span class="yr">${p.y}.</span>${pad(p.mo)}.${pad(p.d)}<span class="wk">${L.wk}</span>`;
   const dd = $('#lv-days'); dd.classList.toggle('on', on);
   dd.innerHTML = on ? '今天開播' : `還有 <b class="en">${L.days}</b> 天`;
@@ -274,23 +277,15 @@ function applyPodcast(p) {
   const L = p && p.latest;
   const title = L && typeof L.title === 'string' ? L.title.trim() : '';
   podcastOk = !!(title && safeUrl(L.url));
-  $('#now-pod').hidden = !podcastOk;
   $('#pc-latest').hidden = !podcastOk;
   if (p && p.show && p.show.title) $('#pc-show').textContent = String(p.show.title).split('｜').pop();
   const all = p && p.show && safeUrl(p.show.url); if (all) $('#pc-all').href = all;
   if (!podcastOk) return;
   $('#pc-title').textContent = title;
-  $('#now-pod-t').textContent = `新一集・${title.length > 12 ? title.slice(0, 12) + '…' : title}`;
   const d = ts(L.date);
   $('#pc-meta').textContent = [Number.isFinite(d) ? fmtDate(d) : '', L.duration || ''].filter(Boolean).join('・');
   $('#pc-latest').href = safeUrl(L.url);
   const img = safeUrl(L.image); if (img) $('#pc-img').src = img;
-}
-
-/* 「現在」全空時：改放一則校長 IG 公告入口，凹槽不留白 */
-function paintNone() {
-  const any = ['#now-live', '#now-event', '#now-pod'].some((x) => !$(x).hidden);
-  $('#now-none').hidden = any;
 }
 
 /* ---------- Logo 回到首頁 ----------
@@ -324,7 +319,7 @@ function initTimed(data) {
   campaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
   events = data.live && Array.isArray(data.live.events) ? data.live.events : [];
   liveKey = ''; listKey = '';
-  const step = () => { const t = now(); paintCampaign(t); paintLive(t); paintNone(); };
+  const step = () => { const t = now(); paintCampaign(t); paintLive(t); };
   step();
   if (ticking) return;
   ticking = true;
@@ -344,17 +339,22 @@ async function start() {
   root.classList.add('ready', 'booted');
   const cfgP = loadConfig();
   initSound();
-  /* 開場儀式（intro.js）：重播前先收起卡片與測驗 */
-  initIntro({ prepare: () => { closeSheet(true); const q = $('#quiz'); if (q && !q.hidden) $('#qz-close').click(); } });
+  /* 開場儀式（intro.js）：重播前先收起卡片與測驗，通行證各段先全部印好（落位需要最終位置） */
+  initIntro({ prepare: () => { closeSheet(true); const q = $('#quiz'); if (q && !q.hidden) $('#qz-close').click(); inkAll(); } });
+  initPass();
+  /* 本站設定：重看開場（intro.replay）＝回到開場畫面，按 ENTER 播放 */
+  $('#intro-replay').addEventListener('click', () => { replayIntro(); });
   initSheets();
   initTabs();
   initEnroll();
   initHome();
   let gate = null;
-  /* 測驗結果頁「下一步」：關閉測驗後開卡（sheet＝卡片、tab＝前往上課的分頁）；焦點回來時落在該卡的入口鍵 */
+  /* 測驗結果頁「下一步」：關閉測驗後開卡（sheet＝卡片、tab＝分頁）；焦點回來時落在該卡的入口
+     先逛逛（follow）：免費資源已在首頁，改為捲到該段並亮一下 */
   const onOpen = (sheet, tab) => {
+    if (sheet === 'follow') { flashFree(); return; }
     if (sheet === 'study') studyTab(tab || 'academy');
-    openSheet(sheet, $(`[data-open="${sheet}"].k`));
+    openSheet(sheet, $(`[data-open="${sheet}"]${sheet === 'study' ? `[data-tab="${tab || 'academy'}"]` : ''}.k`));
   };
   const quiz = quizApi = initQuiz({ onOpen, onSwitch: (k) => gate && gate.switchAccount(k) });
   /* 撕票 →（未登入：儀式卡登入）→ 開始前準備頁 → 3-2-1 倒數 → 第一題；測驗關閉時焦點回到「開始測驗」鍵 */
@@ -389,7 +389,6 @@ async function start() {
   const liveOk = live && Array.isArray(live.events);
   if (cps || liveOk) initTimed({ campaigns: cps || FB.campaigns, live: liveOk ? live : FB.live });
   applyPodcast(podcast || FB.podcast || null);
-  paintNone();
 }
 
 start();

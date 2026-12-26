@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>校長IG中心</title>
 <meta name="description" content="G.R.A.C.E Academy：學院課程、Sampler 體驗課程、一對一諮詢、能力健檢與職涯定位測驗、校長 IG 直播與 PODCAST《我們下課吧》、限時活動與客服窗口，一頁找到。">
-<meta name="theme-color" content="#E4E4E2">
+<meta name="theme-color" content="#0F1015">
 <meta name="color-scheme" content="light">
 <meta name="application-name" content="校長IG中心">
 <meta name="apple-mobile-web-app-title" content="校長IG中心">
@@ -34,15 +34,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&amp;family=Noto+Sans+TC:wght@300;400;500&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&amp;family=Noto+Sans+TC:wght@300;400;500&amp;display=swap"></noscript>
 <link rel="preload" as="image" href="assets/img/logo-engraved.webp" type="image/webp">
-<link rel="stylesheet" href="assets/css/site.css?v=20261226a">
-<link rel="stylesheet" href="assets/css/v6.css?v=20261226a">
-<link rel="stylesheet" href="assets/css/v7.css?v=20261226a">
-<link rel="stylesheet" href="assets/css/intro.css?v=20261226a">
-<link rel="stylesheet" href="assets/css/enroll.css?v=20261226a">
-<link rel="stylesheet" href="assets/css/consult.css?v=20261226a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/v6.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/v7.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/intro.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/enroll.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/consult.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/pass.css?v=20261226b">
 <!-- 開場模式：網址帶 ?go=login（從 App 內建瀏覽器換到瀏覽器）→ none 並記為看過，直接到登入卡；?intro=1 → full（強制重看）；本裝置看過（localStorage grace.intro.seen，存不了時看 sessionStorage）→ none（直接首頁）；從登入返回 → brief（Logo 短暫淡出）；其餘（第一次造訪）→ full。儲存空間讀取失敗一律視為沒看過。intro.js 未在 5 秒內載入時直接放行首頁 -->
 <script>(function(d){d.classList.add('js');var K='grace.intro.seen',q='',s=false,m='full';try{q=location.search}catch(e){}try{s=localStorage.getItem(K)==='1'}catch(e){}if(!s){try{s=sessionStorage.getItem(K)==='1'}catch(e){}}if(/[?&]go=login(&|$)/.test(q)){m='none';try{localStorage.setItem(K,'1')}catch(e){try{sessionStorage.setItem(K,'1')}catch(x){}}}else if(/[?&]intro=1(&|$)/.test(q))m='full';else if(s)m='none';else if(/[?&]auth=/.test(q))m='brief';d.setAttribute('data-intro',m);if(m==='none')return;d.classList.add('intro-'+m,'intro-hold');setTimeout(function(){if(!window.__introOk)d.classList.remove('intro-full','intro-brief','intro-hold')},5000)})(document.documentElement);</script>
-<script type="module" src="assets/js/v6.js?v=20261226a"></script>
+<script type="module" src="assets/js/v6.js?v=20261226b"></script>
 </head>
 <body>
 <!-- 開場儀式（intro.js）：霧面底＋Logo（光暈呼吸、光澤掃過）＋ENTER（文字＋箭頭＋髮絲線）；SKIP 在右上角
@@ -115,79 +116,134 @@
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M13.5 5.5h5v5M18.5 5.5l-8 8M17 13.5v4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 17.5v-9A1.5 1.5 0 0 1 6.5 7h4"/></symbol>
   <symbol id="i-linef" viewBox="0 0 24 24"><path d="M12 3.6C6.6 3.6 2.4 7 2.4 11.3c0 3.8 3.4 7 8 7.6.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5 1-.4 5.5-3.2 7.5-5.5 1.4-1.5 2.1-3.1 2.1-4.8C21.6 7 17.4 3.6 12 3.6z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4M6.5 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-.5"/></symbol>
   <symbol id="i-signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.3 18.7a9.5 9.5 0 0 1 0-13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></symbol>
 </svg>
 
-<div class="page v6">
-  <!-- 頂部角落：靜音鈕（右）；不佔版面，不壓版頭與「現在」列（登入者 chip 已移除，切換帳號改在測驗結果頁） -->
-  <div class="corner" id="corner">
-    <p class="sr-only" id="who-live" aria-live="polite"></p>
-    <button class="bead round snd" id="snd" type="button" data-snd="home" aria-pressed="false" aria-label="音效開啟，點一下靜音"><svg class="i s-on" aria-hidden="true" focusable="false"><use href="#i-snd"/></svg><svg class="i s-off" aria-hidden="true" focusable="false"><use href="#i-mute"/></svg></button>
+<div class="page pass-page">
+  <!-- 讀屏狀態（登出提示，gate.js 寫入） -->
+  <div class="corner" id="corner"><p class="sr-only" id="who-live" aria-live="polite"></p></div>
+  <!-- 通行證：整頁是一張票；打孔線分組，每個入口以票根「前往」收尾
+       data-land＝開場時自軌道落位的六個入口（intro.js，依文件順序）；data-rest＝開場最後淡入的其餘元素；data-ink＝一般進站時依序印出 -->
+  <div class="ps-wrap">
+    <article class="pass" id="pass">
+      <i class="pass-paper" aria-hidden="true"></i>
+      <!-- 版頭 Logo＝回到首頁（v6.js goHome：收起卡片／測驗／登入卡、回到頂端、網址維持 /grace-IG/、不重播開場） -->
+      <header class="mast ps-top" data-ink>
+        <h1 class="mast-h"><a class="home-link" id="home-logo" href="./" aria-label="回到首頁" data-home="mast"><img class="logo" src="assets/img/logo-engraved.webp" width="480" height="277" alt=""></a><span class="sr-only">G.R.A.C.E Academy</span></h1>
+        <p class="ps-name" data-rest><span class="en" aria-hidden="true">PASS</span><b>校長IG中心</b></p>
+      </header>
+
+      <main id="main" class="home">
+        <!-- 近期：有日期的項目。直播為主欄；限時活動只在活動期間出現 -->
+        <section class="ps-sec ps-near" aria-labelledby="g-near">
+          <h2 class="ps-gh" id="g-near" data-rest data-ink>近期<span class="en" aria-hidden="true">UPCOMING</span></h2>
+          <button class="ps-board k" style="--i:0" type="button" data-open="live" aria-haspopup="dialog" data-ev="key.live" id="k-live" aria-label="收看直播" data-land data-ink>
+            <i class="ps-face" aria-hidden="true"></i><i class="ps-spot" aria-hidden="true"></i>
+            <span class="ps-bm">
+              <span class="kl-tag" id="kl-tag"><i class="ldot" id="kl-dot" aria-hidden="true"></i><span id="kl-tag-t">下次開播</span><i class="sep" aria-hidden="true">・</i><span id="kl-name">IG直播</span></span>
+              <span class="kl-date en" id="kl-date">--<span class="dt">.</span>--</span>
+              <span class="ps-f" id="kl-f">
+                <span class="ps-fi"><small>星期</small><b id="kl-when"></b></span>
+                <span class="ps-fi"><small>倒數</small><b id="kl-days"></b></span>
+                <span class="ps-fi"><small>地點</small><b>校長 <span class="en">IG</span></b></span>
+              </span>
+            </span>
+            <i class="ps-vp" aria-hidden="true"></i>
+            <span class="ps-bstub" aria-hidden="true"><small>收看</small><b>直播</b><span class="ps-go"><svg class="i" focusable="false"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="ps-slot" type="button" data-open="event" aria-haspopup="dialog" data-ev="key.event" id="k-event" hidden data-rest>
+            <i class="ps-spot" aria-hidden="true"></i>
+            <b class="ps-slot-k">查看活動</b><span class="ps-slot-s" id="k-event-s"><span class="cu">五週年慶</span> 剩 <b class="en" id="k-event-d">--</b> 天</span>
+            <svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
+          </button>
+        </section>
+
+        <i class="ps-perf" aria-hidden="true" data-rest></i>
+
+        <!-- 學院入口：官網本身，以及在官網辦理的事 -->
+        <section class="ps-sec" aria-labelledby="g-acad">
+          <h2 class="ps-gh" id="g-acad" data-rest data-ink>學院入口<span class="en" aria-hidden="true">ACADEMY</span></h2>
+          <div class="ps-rows">
+            <a class="ps-row k is-hero" style="--i:1" href="https://www.graceschool.com.tw/" target="_blank" rel="noopener" data-ev="site.academy" data-ev-label="前往官網" data-land data-ink>
+              <i class="ps-spot" aria-hidden="true"></i>
+              <span class="ps-no en" aria-hidden="true">01</span><span class="ps-tx"><b>前往官網</b><span class="ps-s en">www.graceschool.com.tw</span></span>
+              <i class="ps-vp" aria-hidden="true"></i><span class="ps-stub" aria-hidden="true">前往</span>
+            </a>
+            <button class="ps-row k" style="--i:2" type="button" data-open="study" data-tab="academy" aria-haspopup="dialog" data-ev="key.study" data-land data-ink>
+              <i class="ps-face" aria-hidden="true"></i><i class="ps-spot" aria-hidden="true"></i>
+              <span class="ps-no en" aria-hidden="true">02</span><span class="ps-tx"><b>正式入學</b><span class="ps-s">四個步驟<i class="sep">・</i>官網辦理</span></span>
+              <i class="ps-vp" aria-hidden="true"></i><span class="ps-stub" aria-hidden="true">開始</span>
+            </button>
+            <button class="ps-row k" style="--i:3" type="button" data-open="consult" aria-haspopup="dialog" data-ev="key.consult" data-land data-ink>
+              <i class="ps-face" aria-hidden="true"></i><i class="ps-spot" aria-hidden="true"></i>
+              <span class="ps-no en" aria-hidden="true">03</span><span class="ps-tx"><b>預約諮詢</b><span class="ps-s">一對一<i class="sep">・</i><span class="en">30</span> 分鐘</span></span>
+              <i class="ps-vp" aria-hidden="true"></i><span class="ps-stub" aria-hidden="true">預約</span>
+            </button>
+            <button class="ps-row k" style="--i:4" type="button" data-open="study" data-tab="sampler" aria-haspopup="dialog" data-ev="study.tab.sampler" data-land data-ink>
+              <i class="ps-face" aria-hidden="true"></i><i class="ps-spot" aria-hidden="true"></i>
+              <span class="ps-no en" aria-hidden="true">04</span><span class="ps-tx"><b>體驗課程</b><span class="ps-s"><span class="en">G.R.A.C.E Sampler</span><i class="sep">・</i>獨立網站</span></span>
+              <i class="ps-vp" aria-hidden="true"></i><span class="ps-stub" aria-hidden="true">體驗</span>
+            </button>
+          </div>
+        </section>
+
+        <i class="ps-perf" aria-hidden="true" data-rest></i>
+
+        <!-- 自我測驗：本站的工具 -->
+        <section class="ps-sec" aria-labelledby="g-quiz">
+          <h2 class="ps-gh" id="g-quiz" data-rest data-ink>自我測驗<span class="en" aria-hidden="true">QUIZ</span></h2>
+          <div class="ps-rows">
+            <button class="ps-row k" style="--i:5" type="button" data-open="quiz" aria-haspopup="dialog" data-ev="key.quiz" data-land data-ink>
+              <i class="ps-face" aria-hidden="true"></i><i class="ps-spot" aria-hidden="true"></i>
+              <span class="ps-no en" aria-hidden="true">05</span><span class="ps-tx"><b>開始測驗</b><span class="ps-s">能力健檢<i class="sep">・</i>職涯定位</span></span>
+              <i class="ps-vp" aria-hidden="true"></i><span class="ps-stub" aria-hidden="true">開始</span>
+            </button>
+          </div>
+        </section>
+
+        <i class="ps-perf" aria-hidden="true" data-rest></i>
+
+        <!-- 免費資源：免費內容頻道，每個都是一鍵外連 -->
+        <section class="ps-sec ps-free" id="free" aria-labelledby="g-free" tabindex="-1" data-rest>
+          <h2 class="ps-gh" id="g-free" data-ink>免費資源<span class="en" aria-hidden="true">FREE</span></h2>
+          <ul class="ps-res" data-ink>
+            <li><a href="https://www.instagram.com/grace.wwwwwwww" target="_blank" rel="noopener" data-ev="follow.ig_principal" aria-label="校長 IG，@grace.wwwwwwww"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ig"/></svg><span>校長 <span class="en">IG</span></span><svg class="i ps-ext" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg></a></li>
+            <li><a href="https://www.instagram.com/g.r.a.c.e_official/" target="_blank" rel="noopener" data-ev="follow.ig_official" aria-label="官方 IG，@g.r.a.c.e_official"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ig"/></svg><span>官方 <span class="en">IG</span></span><svg class="i ps-ext" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg></a></li>
+            <li><a href="https://www.youtube.com/@g.r.a.c.eofficial5737" target="_blank" rel="noopener" data-ev="follow.youtube" aria-label="YouTube，給芮迷"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-yt"/></svg><span class="en">YouTube</span><svg class="i ps-ext" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg></a></li>
+            <li id="ch-pod"><a id="pc-all" href="https://podcasts.apple.com/tw/podcast/id1659198934" target="_blank" rel="noopener" data-ev="follow.podcast"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><span class="en">PODCAST</span><span class="sr-only">《<span id="pc-show">我們下課吧</span>》</span><svg class="i ps-ext" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg></a></li>
+          </ul>
+          <a class="pc-latest" id="pc-latest" href="https://podcasts.apple.com/tw/podcast/id1659198934" target="_blank" rel="noopener" data-ev="follow.podcast_latest" hidden data-ink><img id="pc-img" src="assets/img/podcast-cover.webp" width="320" height="320" alt="" loading="lazy" decoding="async"><span class="pc-x"><small><span class="en">PODCAST</span> 最新一集<span class="en" id="pc-meta"></span></small><span class="pc-t" id="pc-title"></span></span><span class="ps-play"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span></a>
+        </section>
+      </main>
+
+      <i class="ps-perf" aria-hidden="true" data-rest></i>
+      <p class="ps-code" aria-hidden="true" data-rest data-ink><i class="ps-bars"></i><span class="en">G.R.A.C.E ACADEMY</span></p>
+    </article>
+
+    <footer class="ps-after" data-rest>
+      <!-- 官方客服：回覆的是官方 LINE，不是校長本人 -->
+      <section class="ps-svc" aria-labelledby="g-svc" data-ink>
+        <h2 class="ps-gh" id="g-svc">官方客服</h2>
+        <div class="ps-lns">
+          <a class="ps-ln" href="https://line.me/R/ti/p/@52grace" target="_blank" rel="noopener" data-ev="foot.line_academy"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-linef"/></svg>學院官方 <span class="en">LINE</span></a>
+          <a class="ps-ln" href="https://lin.ee/klqvSY1" target="_blank" rel="noopener" data-ev="foot.line_sampler"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-linef"/></svg><span class="en">Sampler</span> 官方 <span class="en">LINE</span></a>
+        </div>
+        <p class="ps-cap">官方 <span class="en">LINE</span> 回覆時間 <span class="en">13:00–16:30</span></p>
+      </section>
+      <!-- 本站設定：加入主畫面（App 安裝入口預留）、音效、重看開場、隱私權政策 -->
+      <section class="ps-set" aria-labelledby="g-set" data-ink>
+        <h2 class="sr-only" id="g-set">本站設定</h2>
+        <ul class="ps-util">
+          <li id="app-entry"><button type="button" data-open="app" aria-haspopup="dialog" data-ev="app.install"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>加入主畫面</button></li>
+          <li><button class="ps-snd" id="snd" type="button" data-snd="home" aria-pressed="false" aria-label="音效開啟，點一下靜音"><span class="ps-snd-i"><svg class="i s-on" aria-hidden="true" focusable="false"><use href="#i-snd"/></svg><svg class="i s-off" aria-hidden="true" focusable="false"><use href="#i-mute"/></svg></span>音效</button></li>
+          <li><button type="button" id="intro-replay" data-ev="intro.replay"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg>重看開場</button></li>
+          <li><a href="privacy.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>隱私權政策</a></li>
+        </ul>
+      </section>
+    </footer>
   </div>
-  <!-- 版頭 Logo＝回到首頁（v6.js goHome：收起卡片／測驗／登入卡、回到頂端、網址維持 /grace-IG/、不重播開場） -->
-  <header class="mast">
-    <h1 class="mast-h"><a class="home-link" id="home-logo" href="./" aria-label="回到首頁" data-home="mast"><img class="logo" src="assets/img/logo-engraved.webp" width="480" height="277" alt=""></a><span class="sr-only">G.R.A.C.E Academy</span></h1>
-  </header>
-
-  <main id="main" class="home">
-    <!-- 現在：即時資訊凹槽 -->
-    <section class="now" aria-label="現在">
-      <p class="now-k">現在</p>
-      <ul class="now-track" id="now-track">
-        <li id="now-live"><button class="chip" type="button" data-open="live" data-ev="now.live"><i class="cd onair" aria-hidden="true"></i><span class="en" id="now-live-t">--.--</span><span id="now-live-n">IG直播</span></button></li>
-        <li id="now-event"><button class="chip" type="button" data-open="event" data-ev="now.event"><i class="cd gold" aria-hidden="true"></i><span id="now-event-n">五週年慶</span><span id="now-event-l">剩 <b class="en">--</b> 天</span></button></li>
-        <li id="now-none" hidden><button class="chip" type="button" data-open="follow" data-ev="now.ig"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ig"/></svg><span>最新消息公告於校長 IG</span></button></li>
-        <li id="now-pod" hidden><button class="chip" type="button" data-open="follow" data-ev="now.podcast"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><span id="now-pod-t">最新一集</span></button></li>
-      </ul>
-    </section>
-
-    <!-- 六顆入口鍵 -->
-    <nav class="keys" id="keys" aria-label="入口">
-      <button class="k obs" style="--i:0" type="button" data-open="quiz" aria-haspopup="dialog" data-ev="key.quiz">
-        <svg class="i k-ic" aria-hidden="true" focusable="false"><use href="#i-ticket"/></svg>
-        <span class="k-n">開始測驗</span>
-        <span class="k-s">能力健檢<i class="sep">・</i>職涯定位</span>
-        <svg class="i k-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-      </button>
-      <button class="k obs" style="--i:1" type="button" data-open="study" aria-haspopup="dialog" data-ev="key.study">
-        <svg class="i k-ic" aria-hidden="true" focusable="false"><use href="#i-cap"/></svg>
-        <span class="k-n">前往上課</span>
-        <span class="k-s">正式入學<i class="sep">・</i>先體驗</span>
-        <svg class="i k-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-      </button>
-      <button class="k obs" style="--i:2" type="button" data-open="event" aria-haspopup="dialog" data-ev="key.event" id="k-event">
-        <svg class="i k-ic" aria-hidden="true" focusable="false"><use href="#i-gift"/></svg>
-        <span class="k-n">查看活動</span>
-        <span class="k-s" id="k-event-s"><span class="gold">五週年慶</span> 剩 <b class="en" id="k-event-d">--</b> 天</span>
-        <svg class="i k-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-      </button>
-      <button class="k obs kl kl-a" style="--i:3" type="button" data-open="live" aria-haspopup="dialog" data-ev="key.live" id="k-live" aria-label="收看直播">
-        <span class="kl-tag" id="kl-tag"><i class="ldot" id="kl-dot" aria-hidden="true"></i><span id="kl-tag-t">下次開播</span></span>
-        <svg class="i k-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-        <span class="kl-date gold-num en" id="kl-date">--<span class="dt">.</span>--</span>
-        <span class="kl-when" id="kl-when"></span>
-        <span class="k-n">收看直播</span>
-      </button>
-      <button class="k obs" style="--i:4" type="button" data-open="follow" aria-haspopup="dialog" data-ev="key.follow">
-        <svg class="i k-ic" aria-hidden="true" focusable="false"><use href="#i-signal"/></svg>
-        <span class="k-n">追蹤動態</span>
-        <span class="k-s"><span class="en">IG</span><i class="sep">・</i><span class="en">YouTube</span><i class="sep">・</i><span class="en">PODCAST</span></span>
-        <svg class="i k-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-      </button>
-      <button class="k obs" style="--i:5" type="button" data-open="consult" aria-haspopup="dialog" data-ev="key.consult">
-        <svg class="i k-ic" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>
-        <span class="k-n">預約諮詢</span>
-        <span class="k-s">個人<i class="sep">・</i>企業</span>
-        <svg class="i k-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-      </button>
-    </nav>
-  </main>
-
-  <footer class="foot">
-    <a class="fl" href="https://line.me/R/ti/p/@52grace" target="_blank" rel="noopener" data-ev="foot.line_academy"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-line"/></svg>學院官方 LINE</a>
-    <a class="fl" href="https://lin.ee/klqvSY1" target="_blank" rel="noopener" data-ev="foot.line_sampler"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-line"/></svg>Sampler 官方 LINE</a>
-    <a class="fl fl-t" href="https://line.me/R/ti/p/@52grace" target="_blank" rel="noopener" data-ev="foot.reply_time" aria-label="學院官方 LINE，回覆時間 13:00–16:30"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>回覆時間 <span class="en">13:00–16:30</span></a>
-  </footer>
 </div>
 
 <!-- 底部卡片（電腦版為中央浮動卡） -->
@@ -197,7 +253,7 @@
   <!-- 開始測驗 -->
   <section class="sheet" id="s-quiz" role="dialog" aria-modal="true" aria-labelledby="s-quiz-h" hidden>
     <div class="grab" aria-hidden="true"></div>
-    <header class="sh-top"><h2 id="s-quiz-h">開始測驗</h2><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
+    <header class="sh-top"><div class="sh-tt"><p class="sh-k" aria-hidden="true">自我測驗・<span class="en">05</span></p><h2 id="s-quiz-h">開始測驗</h2></div><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
     <div class="sh-body">
       <ol class="flow" style="--n:3" aria-label="測驗流程"><li><span class="st"><i class="sw" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-ticket"/></svg></i><span class="sl">選擇測驗</span></span></li><li><span class="st"><i class="sw" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-answer"/></svg></i><span class="sl">逐題作答</span></span></li><li><span class="st"><i class="sw" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-chart"/></svg></i><span class="sl">查看結果</span></span></li></ol>
       <div class="tickets">
@@ -230,17 +286,16 @@
   <!-- 前往上課 -->
   <section class="sheet" id="s-study" role="dialog" aria-modal="true" aria-labelledby="s-study-h" hidden>
     <div class="grab" aria-hidden="true"></div>
-    <header class="sh-top"><h2 id="s-study-h">前往上課</h2><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
+    <header class="sh-top"><div class="sh-tt"><p class="sh-k" aria-hidden="true">學院入口・<span class="en" id="s-study-no">02</span></p><h2 id="s-study-h">正式入學</h2></div><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
     <div class="sh-body">
-      <div class="seg" role="tablist" aria-label="上課方式">
+      <div class="seg" role="tablist" aria-label="學院與體驗課程">
         <button role="tab" id="t-acad" aria-controls="p-acad" aria-selected="true" type="button" data-ev="study.tab.academy">正式入學</button>
-        <button role="tab" id="t-samp" aria-controls="p-samp" aria-selected="false" tabindex="-1" type="button" data-ev="study.tab.sampler">先體驗</button>
+        <button role="tab" id="t-samp" aria-controls="p-samp" aria-selected="false" tabindex="-1" type="button" data-ev="study.tab.sampler">體驗課程</button>
       </div>
-      <p class="note">學院與 Sampler 為不同網站、不同帳號</p>
 
       <div class="pane" id="p-acad" role="tabpanel" aria-labelledby="t-acad">
-        <p class="brand"><img src="assets/img/logo-academy-mark.webp" width="122" height="136" alt="" decoding="async"><span class="en">G.R.A.C.E Academy</span></p>
         <ol class="tp-path" aria-label="入學步驟"><li class="tp-tk is-first" style="--i:0"><span class="tp-foil"><span class="tp-in"><span class="tp-lux" aria-hidden="true"><i class="tp-au"></i><i class="tp-au tp-au2"></i><i class="tp-spot"></i></span><span class="tp-main"><span class="tp-no en" aria-hidden="true"><span class="tp-fl tp-ft tp-tmp" style="--k:0">75</span><span class="tp-fl tp-fb tp-tmp" style="--k:0">75</span><span class="tp-fl tp-ft tp-tmp" style="--k:1">42</span><span class="tp-fl tp-fb tp-tmp" style="--k:1">42</span><span class="tp-fl tp-ft" style="--k:2">01</span><span class="tp-fl tp-fb" style="--k:2">01</span></span><span class="tp-tx"><b class="tp-n">註冊帳號</b><span class="tp-s">LINE／Google／Email</span></span></span><i class="tp-pfv" aria-hidden="true"><i class="tp-d" style="--d:0"></i><i class="tp-d" style="--d:1"></i><i class="tp-d" style="--d:2"></i><i class="tp-d" style="--d:3"></i><i class="tp-d" style="--d:4"></i><i class="tp-d" style="--d:5"></i><i class="tp-d" style="--d:6"></i></i><a class="tp-stub" href="https://www.graceschool.com.tw/web/enroll/enroll.jsp" target="_blank" rel="noopener" data-ev="enroll.step.register"><span class="tp-mag"><span class="tp-k">前往</span><span class="tp-g">註冊</span></span></a></span></span><span class="tp-cn" aria-hidden="true"><i class="tp-d" style="--d:0"></i><i class="tp-d" style="--d:1"></i><i class="tp-d" style="--d:2"></i></span></li><li class="tp-tk" style="--i:1"><span class="tp-foil"><span class="tp-in"><span class="tp-lux" aria-hidden="true"><i class="tp-spot"></i></span><span class="tp-main"><span class="tp-no en" aria-hidden="true"><span class="tp-fl tp-ft tp-tmp" style="--k:0">88</span><span class="tp-fl tp-fb tp-tmp" style="--k:0">88</span><span class="tp-fl tp-ft tp-tmp" style="--k:1">59</span><span class="tp-fl tp-fb tp-tmp" style="--k:1">59</span><span class="tp-fl tp-ft" style="--k:2">02</span><span class="tp-fl tp-fb" style="--k:2">02</span></span><span class="tp-tx"><b class="tp-n">補齊資料</b><span class="tp-s">綁定官方 LINE</span></span></span><i class="tp-pfv" aria-hidden="true"><i class="tp-d" style="--d:0"></i><i class="tp-d" style="--d:1"></i><i class="tp-d" style="--d:2"></i><i class="tp-d" style="--d:3"></i><i class="tp-d" style="--d:4"></i><i class="tp-d" style="--d:5"></i><i class="tp-d" style="--d:6"></i></i><a class="tp-stub" href="https://www.graceschool.com.tw/web/member/member_overview.jsp" target="_blank" rel="noopener" data-ev="enroll.step.profile"><span class="tp-mag"><span class="tp-k">前往</span><span class="tp-g">個人專區</span></span></a></span></span><span class="tp-cn" aria-hidden="true"><i class="tp-d" style="--d:0"></i><i class="tp-d" style="--d:1"></i><i class="tp-d" style="--d:2"></i></span></li><li class="tp-tk is-plain" style="--i:2"><span class="tp-foil"><span class="tp-in"><span class="tp-lux" aria-hidden="true"><i class="tp-spot"></i></span><span class="tp-main"><span class="tp-no en" aria-hidden="true"><span class="tp-fl tp-ft tp-tmp" style="--k:0">91</span><span class="tp-fl tp-fb tp-tmp" style="--k:0">91</span><span class="tp-fl tp-ft tp-tmp" style="--k:1">66</span><span class="tp-fl tp-fb tp-tmp" style="--k:1">66</span><span class="tp-fl tp-ft" style="--k:2">03</span><span class="tp-fl tp-fb" style="--k:2">03</span></span><span class="tp-tx"><b class="tp-n">入學考</b><span class="tp-s">含真人驗證・通過成為入學生</span></span></span></span></span><span class="tp-cn" aria-hidden="true"><i class="tp-d" style="--d:0"></i><i class="tp-d" style="--d:1"></i><i class="tp-d" style="--d:2"></i></span></li><li class="tp-tk" style="--i:3"><span class="tp-foil"><span class="tp-in"><span class="tp-lux" aria-hidden="true"><i class="tp-spot"></i></span><span class="tp-main"><span class="tp-no en" aria-hidden="true"><span class="tp-fl tp-ft tp-tmp" style="--k:0">04</span><span class="tp-fl tp-fb tp-tmp" style="--k:0">04</span><span class="tp-fl tp-ft tp-tmp" style="--k:1">73</span><span class="tp-fl tp-fb tp-tmp" style="--k:1">73</span><span class="tp-fl tp-ft" style="--k:2">04</span><span class="tp-fl tp-fb" style="--k:2">04</span></span><span class="tp-tx"><b class="tp-n">指定儲值</b><span class="tp-s">7 天內 <span class="en">$39,999</span>・開通打底層</span></span></span><i class="tp-pfv" aria-hidden="true"><i class="tp-d" style="--d:0"></i><i class="tp-d" style="--d:1"></i><i class="tp-d" style="--d:2"></i><i class="tp-d" style="--d:3"></i><i class="tp-d" style="--d:4"></i><i class="tp-d" style="--d:5"></i><i class="tp-d" style="--d:6"></i></i><a class="tp-stub" href="https://www.graceschool.com.tw/web/topup/topup.jsp" target="_blank" rel="noopener" data-ev="enroll.step.topup"><span class="tp-mag"><span class="tp-k">前往</span><span class="tp-g">儲值</span></span></a></span></span></li></ol>
+        <p class="note ps-note"><span class="en">G.R.A.C.E Academy</span> 官網辦理・與 <span class="en">Sampler</span> 為不同網站、不同帳號</p>
       </div>
 
       <div class="pane" id="p-samp" role="tabpanel" aria-labelledby="t-samp" hidden>
@@ -253,6 +308,7 @@
         </ul>
         <a class="inl" href="https://line.me/ti/g2/q9Ho1w80IazkjowuTPzEmP5IlqsXSFBP3uerFg?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=default" target="_blank" rel="noopener" data-ev="study.sampler.group">購課後可加入【✦Sampler智囊站】<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
         <a class="cta cta-main gl gl-ink" href="https://gracesampler.com/" target="_blank" rel="noopener" data-ev="study.sampler.site"><span>前往 Sampler</span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></a>
+        <p class="note ps-note"><span class="en">G.R.A.C.E Sampler</span> 獨立網站・與學院為不同網站、不同帳號</p>
       </div>
     </div>
   </section>
@@ -260,7 +316,7 @@
   <!-- 查看活動 -->
   <section class="sheet" id="s-event" role="dialog" aria-modal="true" aria-labelledby="s-event-h" hidden>
     <div class="grab" aria-hidden="true"></div>
-    <header class="sh-top"><h2 id="s-event-h">查看活動</h2><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
+    <header class="sh-top"><div class="sh-tt"><p class="sh-k" aria-hidden="true">近期・活動</p><h2 id="s-event-h">查看活動</h2></div><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
     <div class="sh-body">
       <div class="ev" id="ev-on">
         <div class="ev-count well">
@@ -287,7 +343,7 @@
   <!-- 收看直播 -->
   <section class="sheet" id="s-live" role="dialog" aria-modal="true" aria-labelledby="s-live-h" hidden>
     <div class="grab" aria-hidden="true"></div>
-    <header class="sh-top"><h2 id="s-live-h">收看直播</h2><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
+    <header class="sh-top"><div class="sh-tt"><p class="sh-k" aria-hidden="true">近期・直播</p><h2 id="s-live-h">收看直播</h2></div><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
     <div class="sh-body">
       <div class="lvx well" id="lv-box">
         <p class="lv-k" id="lv-k"><i class="ldot" id="lv-dot" aria-hidden="true"></i><span id="lv-state">下次開播</span><i class="sep" id="lv-sep">・</i><span id="lv-name">IG直播</span></p>
@@ -303,26 +359,10 @@
     </div>
   </section>
 
-  <!-- 追蹤動態 -->
-  <section class="sheet" id="s-follow" role="dialog" aria-modal="true" aria-labelledby="s-follow-h" hidden>
-    <div class="grab" aria-hidden="true"></div>
-    <header class="sh-top"><h2 id="s-follow-h">追蹤動態</h2><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
-    <div class="sh-body">
-      <ul class="chs">
-        <li><a class="chr" href="https://www.instagram.com/grace.wwwwwwww" target="_blank" rel="noopener" data-ev="follow.ig_principal"><svg class="i lead" aria-hidden="true" focusable="false"><use href="#i-ig"/></svg><span class="ct"><b>校長 IG</b><span class="en">@grace.wwwwwwww</span></span><span class="bead round sm"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></a></li>
-        <li><a class="chr" href="https://www.instagram.com/g.r.a.c.e_official/" target="_blank" rel="noopener" data-ev="follow.ig_official"><svg class="i lead" aria-hidden="true" focusable="false"><use href="#i-ig"/></svg><span class="ct"><b>官方 IG</b><span class="en">@g.r.a.c.e_official</span></span><span class="bead round sm"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></a></li>
-        <li><a class="chr" href="https://www.youtube.com/@g.r.a.c.eofficial5737" target="_blank" rel="noopener" data-ev="follow.youtube"><svg class="i lead" aria-hidden="true" focusable="false"><use href="#i-yt"/></svg><span class="ct"><b>YouTube</b><span>給芮迷</span></span><span class="bead round sm"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></a></li>
-        <li id="ch-pod"><a class="chr" id="pc-all" href="https://podcasts.apple.com/tw/podcast/id1659198934" target="_blank" rel="noopener" data-ev="follow.podcast"><svg class="i lead" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><span class="ct"><b>PODCAST</b><span id="pc-show">我們下課吧</span></span><span class="bead round sm"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></a>
-          <a class="pc-latest" id="pc-latest" href="https://podcasts.apple.com/tw/podcast/id1659198934" target="_blank" rel="noopener" data-ev="follow.podcast_latest" hidden><img id="pc-img" src="assets/img/podcast-cover.webp" width="320" height="320" alt="" loading="lazy" decoding="async"><span class="pc-x"><small>最新一集<span class="en" id="pc-meta"></span></small><span class="pc-t" id="pc-title"></span></span><span class="bead round sm play"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span></a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
   <!-- 預約諮詢 -->
   <section class="sheet" id="s-consult" role="dialog" aria-modal="true" aria-labelledby="s-consult-h" hidden>
     <div class="grab" aria-hidden="true"></div>
-    <header class="sh-top"><div><h2 id="s-consult-h">預約諮詢</h2><p class="sub">個人・企業皆適用</p></div><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
+    <header class="sh-top"><div class="sh-tt"><p class="sh-k" aria-hidden="true">學院入口・<span class="en">03</span></p><h2 id="s-consult-h">預約諮詢</h2><p class="sub">個人・企業皆適用</p></div><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
     <div class="sh-body">
       <div class="path">
         <h3 class="path-h">學院學員<span class="lv-tag">至尊以上</span></h3>
@@ -330,12 +370,28 @@
       </div>
       <div class="path path-2">
         <h3 class="path-h">尚未入學</h3>
-        <button class="cta cta-sub gl gl-clear" type="button" data-open="study" data-ev="consult.enroll"><span>先完成正式入學</span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></button>
+        <button class="cta cta-sub gl gl-clear" type="button" data-open="study" data-tab="academy" data-ev="consult.enroll"><span>先完成正式入學</span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></button>
       </div>
       <div class="items">
         <h3 class="path-h">諮詢項目<span class="unit">30 分鐘／堂</span></h3>
         <div class="mb-host" id="consult-deck"></div>
       </div>
+    </div>
+  </section>
+  <!-- 加入主畫面（App 安裝入口預留；正式 App 化另行處理） -->
+  <section class="sheet" id="s-app" role="dialog" aria-modal="true" aria-labelledby="s-app-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <header class="sh-top"><div class="sh-tt"><p class="sh-k" aria-hidden="true">本站設定</p><h2 id="s-app-h">加入主畫面</h2></div><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
+    <div class="sh-body">
+      <p class="app-lead">把校長IG中心放到手機主畫面，下次一點就開。</p>
+      <ol class="app-steps" id="app-steps">
+        <li data-os="ios"><span class="en">01</span><span>以 <span class="en">Safari</span> 開啟本頁，點下方「分享」<svg class="i" aria-hidden="true" focusable="false"><use href="#i-share"/></svg></span></li>
+        <li data-os="ios"><span class="en">02</span><span>選「加入主畫面」，再點「加入」</span></li>
+        <li data-os="android"><span class="en">01</span><span>以 <span class="en">Chrome</span> 開啟本頁，點右上角選單</span></li>
+        <li data-os="android"><span class="en">02</span><span>選「加到主畫面」或「安裝應用程式」</span></li>
+      </ol>
+      <p class="note" id="app-inapp" hidden>目前在 <span class="en">App</span> 內建瀏覽器，請先用手機瀏覽器開啟本頁。</p>
+      <button class="cta cta-main gl gl-ink" type="button" id="app-go" hidden><span class="lbl"><svg class="i lead" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>加入主畫面</span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></button>
     </div>
   </section>
 </div>

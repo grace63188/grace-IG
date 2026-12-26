@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>隱私權政策｜校長IG中心</title>
 <meta name="description" content="校長IG中心隱私權政策：收集內容、使用目的、保存與安全、當事人權利與聯絡方式。">
-<meta name="theme-color" content="#E4E4E2">
+<meta name="theme-color" content="#0F1015">
 <meta name="color-scheme" content="light">
 <meta name="application-name" content="校長IG中心">
 <meta name="apple-mobile-web-app-title" content="校長IG中心">
@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&amp;family=Noto+Sans+TC:wght@300;400;500&amp;display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=20261226a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/pass.css?v=20261226b">
 <style>
 /* 隱私權政策：沿用 site.css 的色彩、字型與按鈕語彙（霧面＝資訊、光澤＝可按） */
 .pp{max-width:640px;margin:0 auto;padding:max(28px, env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px))}
@@ -46,8 +47,20 @@
 .pp-cta .cta{width:100%}
 .pp-foot{margin-top:26px;text-align:center;font-size:12.5px;color:var(--ink-3);letter-spacing:.04em;line-height:1.8}
 .pp-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+/* B 通行證：夜色頁底上一張紙面票身；區塊以髮絲線框分隔 */
+.pp{position:relative;margin:max(14px, env(safe-area-inset-top, 0px)) auto 28px;width:calc(100% - 24px);border-radius:26px;color:var(--ink);
+  background:linear-gradient(180deg,var(--paper-hi) 0%,var(--paper) 30%,var(--paper-2) 100%);box-shadow:0 0 0 1px rgba(240,195,166,.5),0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 #fff}
+.pp::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(168,91,60,0),var(--cu-hi) 30%,var(--cu) 60%,rgba(168,91,60,0))}
+.pp-back{background:none;box-shadow:inset 0 0 0 1px rgba(28,28,27,.22);border-radius:12px}
+.pp-head{border-bottom:2px dotted var(--perf)}
+.pp-sec{box-shadow:none;border-radius:0;border-top:1px solid var(--pr);padding:20px 4px 18px}
+.pp-head + .pp-sec,.pp-lead + .pp-sec{border-top:0}
+.pp-sec h2 svg{color:var(--cu-ink)}
+.pp-list b::before{background:var(--cu)}
+.pp-foot a{text-decoration-color:rgba(168,91,60,.5)}
+.pp-back:focus-visible,.pp-home:focus-visible,.pp-foot a:focus-visible{outline:2px solid var(--cu);outline-offset:3px}
 @media (max-width:380px){
-  .pp-sec{padding:20px 18px 18px;border-radius:22px}
+  .pp-sec{padding:18px 2px 16px}
   .pp-list li{grid-template-columns:1fr}
   .pp-h{font-size:23px}
 }
