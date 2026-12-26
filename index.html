@@ -15,18 +15,24 @@
 <meta property="og:title" content="校長IG中心">
 <meta property="og:description" content="學院課程、體驗課程、一對一諮詢、自我測驗、內容頻道、限時活動與客服窗口，一頁找到。">
 <meta property="og:url" content="https://grace63188.github.io/grace-IG/">
-<meta property="og:image" content="https://grace63188.github.io/grace-IG/assets/og.jpg?v=20261226a">
-<meta property="og:image:secure_url" content="https://grace63188.github.io/grace-IG/assets/og.jpg?v=20261226a">
+<meta property="og:image" content="https://grace63188.github.io/grace-IG/assets/og-pass.jpg?v=20261226c">
+<meta property="og:image:secure_url" content="https://grace63188.github.io/grace-IG/assets/og-pass.jpg?v=20261226c">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="G.R.A.C.E Academy">
+<meta property="og:image:alt" content="校長IG中心：G.R.A.C.E 金屬通行證">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="校長IG中心">
-<meta name="twitter:image" content="https://grace63188.github.io/grace-IG/assets/og.jpg?v=20261226a">
+<meta name="twitter:image" content="https://grace63188.github.io/grace-IG/assets/og-pass.jpg?v=20261226c">
+<meta name="twitter:image:alt" content="校長IG中心：G.R.A.C.E 金屬通行證">
 <link rel="canonical" href="https://grace63188.github.io/grace-IG/">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/app/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/app/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/app/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 字型非阻塞載入：先以相近系統字型顯示，載入後切換 -->
@@ -34,16 +40,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&amp;family=Noto+Sans+TC:wght@300;400;500&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&amp;family=Noto+Sans+TC:wght@300;400;500&amp;display=swap"></noscript>
 <link rel="preload" as="image" href="assets/img/logo-engraved.webp" type="image/webp">
-<link rel="stylesheet" href="assets/css/site.css?v=20261226b">
-<link rel="stylesheet" href="assets/css/v6.css?v=20261226b">
-<link rel="stylesheet" href="assets/css/v7.css?v=20261226b">
-<link rel="stylesheet" href="assets/css/intro.css?v=20261226b">
-<link rel="stylesheet" href="assets/css/enroll.css?v=20261226b">
-<link rel="stylesheet" href="assets/css/consult.css?v=20261226b">
-<link rel="stylesheet" href="assets/css/pass.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/site.css?v=20261226c">
+<link rel="stylesheet" href="assets/css/v6.css?v=20261226c">
+<link rel="stylesheet" href="assets/css/v7.css?v=20261226c">
+<link rel="stylesheet" href="assets/css/intro.css?v=20261226c">
+<link rel="stylesheet" href="assets/css/enroll.css?v=20261226c">
+<link rel="stylesheet" href="assets/css/consult.css?v=20261226c">
+<link rel="stylesheet" href="assets/css/pass.css?v=20261226c">
 <!-- 開場模式：網址帶 ?go=login（從 App 內建瀏覽器換到瀏覽器）→ none 並記為看過，直接到登入卡；?intro=1 → full（強制重看）；本裝置看過（localStorage grace.intro.seen，存不了時看 sessionStorage）→ none（直接首頁）；從登入返回 → brief（Logo 短暫淡出）；其餘（第一次造訪）→ full。儲存空間讀取失敗一律視為沒看過。intro.js 未在 5 秒內載入時直接放行首頁 -->
 <script>(function(d){d.classList.add('js');var K='grace.intro.seen',q='',s=false,m='full';try{q=location.search}catch(e){}try{s=localStorage.getItem(K)==='1'}catch(e){}if(!s){try{s=sessionStorage.getItem(K)==='1'}catch(e){}}if(/[?&]go=login(&|$)/.test(q)){m='none';try{localStorage.setItem(K,'1')}catch(e){try{sessionStorage.setItem(K,'1')}catch(x){}}}else if(/[?&]intro=1(&|$)/.test(q))m='full';else if(s)m='none';else if(/[?&]auth=/.test(q))m='brief';d.setAttribute('data-intro',m);if(m==='none')return;d.classList.add('intro-'+m,'intro-hold');setTimeout(function(){if(!window.__introOk)d.classList.remove('intro-full','intro-brief','intro-hold')},5000)})(document.documentElement);</script>
-<script type="module" src="assets/js/v6.js?v=20261226b"></script>
+<!-- App 化：先接住瀏覽器的安裝提示（pass.js 的「安裝 App」使用）；支援時於載入後註冊 sw.js，任何失敗都不影響頁面 -->
+<script>(function(w){try{w.addEventListener('beforeinstallprompt',function(e){e.preventDefault();w.__bip=e});if('serviceWorker' in navigator&&w.isSecureContext!==false){w.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(function(){})}catch(e){}})}}catch(e){}})(window);</script>
+<script type="module" src="assets/js/v6.js?v=20261226c"></script>
 </head>
 <body>
 <!-- 開場儀式（intro.js）：霧面底＋Logo（光暈呼吸、光澤掃過）＋ENTER（文字＋箭頭＋髮絲線）；SKIP 在右上角
@@ -232,7 +240,7 @@
         </div>
         <p class="ps-cap">官方 <span class="en">LINE</span> 回覆時間 <span class="en">13:00–16:30</span></p>
       </section>
-      <!-- 本站設定：加入主畫面（App 安裝入口預留）、音效、重看開場、隱私權政策 -->
+      <!-- 本站設定：加入主畫面（App 安裝；已在主畫面 App 中開啟時隱藏）、音效、重看開場、隱私權政策 -->
       <section class="ps-set" aria-labelledby="g-set" data-ink>
         <h2 class="sr-only" id="g-set">本站設定</h2>
         <ul class="ps-util">
@@ -378,20 +386,29 @@
       </div>
     </div>
   </section>
-  <!-- 加入主畫面（App 安裝入口預留；正式 App 化另行處理） -->
-  <section class="sheet" id="s-app" role="dialog" aria-modal="true" aria-labelledby="s-app-h" hidden>
+  <!-- 加入主畫面（pass.js initApp 依環境切換 data-mode）
+       prompt＝瀏覽器提供安裝提示（Android Chrome、桌機 Chrome／Edge）：「安裝 App」鈕；ios＝Safari 分享 → 加入主畫面三步驟；
+       android／desk＝瀏覽器選單手動步驟；inapp＝App 內建瀏覽器：先用 Safari／Chrome 開啟（沿用測驗前的選單插圖與開啟鈕）；done＝已安裝 -->
+  <section class="sheet" id="s-app" role="dialog" aria-modal="true" aria-labelledby="s-app-h" data-mode="" hidden>
     <div class="grab" aria-hidden="true"></div>
     <header class="sh-top"><div class="sh-tt"><p class="sh-k" aria-hidden="true">本站設定</p><h2 id="s-app-h">加入主畫面</h2></div><button class="bead round x" type="button" data-close aria-label="關閉"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></header>
     <div class="sh-body">
-      <p class="app-lead">把校長IG中心放到手機主畫面，下次一點就開。</p>
+      <div class="app-tile">
+        <img class="app-ic" src="assets/app/icon-192.png" width="64" height="64" alt="" decoding="async">
+        <div class="app-id"><p class="app-nm">校長IG中心</p><p class="app-lead">放到手機主畫面，下次一點就開。</p></div>
+      </div>
+      <button class="cta cta-main gl gl-ink" type="button" id="app-go" hidden><span class="lbl-l"><span class="lead-ic"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></span><span class="lbl">安裝 <span class="en">App</span></span></span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></button>
       <ol class="app-steps" id="app-steps">
-        <li data-os="ios"><span class="en">01</span><span>以 <span class="en">Safari</span> 開啟本頁，點下方「分享」<svg class="i" aria-hidden="true" focusable="false"><use href="#i-share"/></svg></span></li>
-        <li data-os="ios"><span class="en">02</span><span>選「加入主畫面」，再點「加入」</span></li>
-        <li data-os="android"><span class="en">01</span><span>以 <span class="en">Chrome</span> 開啟本頁，點右上角選單</span></li>
-        <li data-os="android"><span class="en">02</span><span>選「加到主畫面」或「安裝應用程式」</span></li>
+        <li data-os="ios"><span class="en">01</span><span>以 <span class="en">Safari</span> 開啟本頁，點「分享」<svg class="i" aria-hidden="true" focusable="false"><use href="#i-share"/></svg></span></li>
+        <li data-os="ios"><span class="en">02</span><span>往下滑，選「加入主畫面」<svg class="i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></span></li>
+        <li data-os="ios"><span class="en">03</span><span>點右上角「加入」完成</span></li>
+        <li data-os="android"><span class="en">01</span><span>以 <span class="en">Chrome</span> 開啟本頁，點右上角選單 <b class="app-key">⋮</b></span></li>
+        <li data-os="android"><span class="en">02</span><span>選「安裝應用程式」或「加到主畫面」</span></li>
+        <li data-os="desk"><span class="en">01</span><span>以 <span class="en">Chrome</span> 或 <span class="en">Edge</span> 開啟本頁</span></li>
+        <li data-os="desk"><span class="en">02</span><span>點網址列右側的「安裝」圖示</span></li>
       </ol>
-      <p class="note" id="app-inapp" hidden>目前在 <span class="en">App</span> 內建瀏覽器，請先用手機瀏覽器開啟本頁。</p>
-      <button class="cta cta-main gl gl-ink" type="button" id="app-go" hidden><span class="lbl"><svg class="i lead" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>加入主畫面</span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></button>
+      <div class="app-inapp" id="app-inapp" hidden></div>
+      <p class="app-done" id="app-done" role="status" aria-live="polite" hidden><svg class="i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>已加入主畫面，之後從主畫面的「校長IG中心」開啟。</span></p>
     </div>
   </section>
 </div>

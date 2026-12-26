@@ -271,14 +271,27 @@ html.intro-play [data-land]{overflow:hidden;border-radius:14px}
 .seg [aria-selected="true"]{color:#F5F1E9;background:var(--foil);box-shadow:var(--foil-rim)}
 .seg [role="tab"]:focus-visible{outline:2px solid var(--cu);outline-offset:2px}
 
-/* 加入主畫面（預留） */
-.app-lead{font-size:14px;color:var(--ink-2);letter-spacing:.04em;line-height:1.7}
+/* 加入主畫面：App 圖示＋名稱、安裝鈕或步驟、App 內建瀏覽器開啟說明、完成說明（模式見 index.html #s-app） */
+#s-app .sh-body{display:flex;flex-direction:column;gap:16px}
+.app-tile{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--pr);background:rgba(255,255,255,.28)}
+.app-ic{flex:none;width:64px;height:64px;border-radius:15px;box-shadow:0 0 0 1px rgba(240,195,166,.55),0 6px 14px rgba(30,20,16,.28)}
+.app-id{min-width:0;display:flex;flex-direction:column;gap:2px}
+.app-nm{font-size:16px;font-weight:500;letter-spacing:.08em;color:var(--ink)}
+.app-lead{font-size:13px;color:var(--ink-2);letter-spacing:.04em;line-height:1.6}
 .app-steps{list-style:none;display:flex;flex-direction:column}
-.app-steps li{display:flex;align-items:center;gap:14px;min-height:56px;border-top:1px solid var(--pr);font-size:14px;letter-spacing:.04em}
-.app-steps li:first-child{border-top:0}
-.app-steps li[hidden]{display:none}
+.app-steps[hidden],.app-steps li[hidden]{display:none}
+.app-steps li{display:flex;align-items:center;gap:14px;min-height:56px;font-size:14px;letter-spacing:.04em;line-height:1.6}
+.app-steps li:not([hidden]) ~ li:not([hidden]){border-top:1px solid var(--pr)}
 .app-steps li > .en{flex:none;width:34px;font-size:24px;font-weight:300;color:var(--cu-ink)}
 .app-steps svg{width:16px;height:16px;vertical-align:-3px;margin-left:4px;color:var(--slate)}
+.app-key{display:inline-grid;place-items:center;min-width:26px;height:22px;margin-left:2px;border-radius:999px;font-weight:500;box-shadow:inset 0 0 0 1px var(--pr)}
+#app-go .lead-ic{width:26px;height:26px;flex:none;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#app-go .lead-ic svg{width:16px;height:16px;stroke-width:1.9}
+.app-inapp{display:flex;flex-direction:column;gap:14px}
+.app-inapp[hidden],.app-done[hidden]{display:none}
+.app-k{font-size:17px;font-weight:500;letter-spacing:.06em;color:var(--ink);text-align:center}
+.app-done{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;font-size:14px;letter-spacing:.04em;line-height:1.6;color:var(--ink);background:rgba(168,91,60,.08);box-shadow:inset 0 0 0 1px rgba(168,91,60,.35)}
+.app-done svg{flex:none;width:18px;height:18px;color:var(--cu-ink)}
 
 /* 測驗覆蓋層：紙面底；標題列與頁面同色，下緣一道打孔線 */
 .quiz{background:#EFEDE8}

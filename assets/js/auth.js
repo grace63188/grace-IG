@@ -11,9 +11,9 @@
    - LINE 返回時先確認為正式模式（非示範）才清除 state 與網址參數；state 遺失或逾時（多半是換了瀏覽器）回 error 'state'
    - LINE 返回的換 token（auth.line）實測要 3–10 秒（Apps Script 冷啟動）：pendingLine() 先同步讀出所選測驗種類，
      讓 gate 立刻顯示「登入中」的儀式卡，不讓訪客對著首頁等；auth.line／auth.google 逾時放寬到 25 秒 */
-import { config } from './config.js?v=20261226b';
-import { post, beacon } from './api.js?v=20261226b';
-import { devInfo, setTokenSource, inAppOf } from './track.js?v=20261226b';
+import { config } from './config.js?v=20261226c';
+import { post, beacon } from './api.js?v=20261226c';
+import { devInfo, setTokenSource, inAppOf } from './track.js?v=20261226c';
 
 export const VT_KEY = 'gh.vt';
 export const PERSON_KEY = 'gh.person';
@@ -113,6 +113,15 @@ export function externalUrl(mode = externalMode(), kind = 'ability') {
   const url = loginUrl(kind), u = new URL(url);
   if (mode === 'line') { u.searchParams.set('openExternalBrowser', '1'); return u.toString(); }
   if (mode === 'intent') return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+  return '';
+}
+/** 加入主畫面用：以外部瀏覽器開啟本頁（不帶登入參數與錨點，開到首頁）；mode 同 externalMode，'' 時回 '' */
+export function browserUrl(mode = externalMode()) {
+  const u = new URL(pageUrl());
+  ['go', 'k', 'openExternalBrowser', 'xj', 'auth', 'code', 'state', 'error', 'error_description', 'friendship_status_changed'].forEach((k) => u.searchParams.delete(k));
+  u.hash = '';
+  if (mode === 'line') { u.searchParams.set('openExternalBrowser', '1'); return u.toString(); }
+  if (mode === 'intent') return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.toString())};end`;
   return '';
 }
 /* ---------- 撕票當下自動換到手機瀏覽器 ----------

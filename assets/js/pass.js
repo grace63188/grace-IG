@@ -1,12 +1,14 @@
-/* B 通行證：首頁與面板的呈現層（不含任何資料、登入、追蹤邏輯）
+/* B 通行證：首頁與面板的呈現層（不含資料、登入邏輯；追蹤只有加入主畫面的安裝結果）
    - 進站印出：本裝置看過開場（data-intro="none"）時，通行證自出票口往下印出，各段依序「上墨」；捲動時每段在打孔線越過畫面時印出
    - 按下：入口列在手指下方出現銅色聚光
    - 面板：自點按的入口抽出（transform-origin 對準點按處）、該列票根撕下、點按處一團柔光；關閉時收回該列、票根接回
    - 先逛逛（測驗結果頁）：捲到免費資源並亮一下
-   - 加入主畫面：App 安裝入口預留（瀏覽器提供安裝提示時顯示按鈕，否則顯示手動步驟；已安裝則隱藏入口）
+   - 加入主畫面：瀏覽器提供安裝提示時「安裝 App」鈕，iOS 為分享 → 加入主畫面步驟，App 內建瀏覽器先引導用瀏覽器開啟；在主畫面 App 中開啟時隱藏入口
    只動 transform／opacity／filter；減少動態：不位移、不縮放，只淡入淡出 */
-import { $, $$, reduced } from './core.js?v=20261226b';
-import { inAppOf } from './track.js?v=20261226b';
+import { $, $$, reduced, esc } from './core.js?v=20261226c';
+import { track } from './track.js?v=20261226c';
+import { isInApp, inAppName, platform, externalMode, browserUrl } from './auth.js?v=20261226c';
+import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261226c';
 
 const root = document.documentElement;
 const EO = 'cubic-bezier(.23,1,.32,1)', EI = 'cubic-bezier(.55,0,1,.45)';
@@ -121,25 +123,67 @@ export function flashFree() {
   setTimeout(() => f.focus({ preventScroll: true }), reduced() ? 0 : 450);
 }
 
-/* ---------- 加入主畫面（App 安裝入口預留） ---------- */
+/* ---------- 加入主畫面（App 安裝） ----------
+   - 已在主畫面 App 中開啟（display-mode: standalone 或 iOS navigator.standalone）：隱藏入口
+   - App 內建瀏覽器：沿用測驗前的「先用瀏覽器開啟」說明（右上角選單插圖＋Android／LINE 開啟鈕），開到本頁首頁
+   - 瀏覽器提供安裝提示（beforeinstallprompt，首頁 head 先接住存於 window.__bip）：「安裝 App」鈕 → prompt()，追蹤 app.prompt
+   - iOS：Safari 分享 → 加入主畫面 → 加入；Android 無安裝提示：Chrome 選單步驟；桌機：網址列安裝圖示
+   - appinstalled：追蹤 app.installed，面板改顯示完成說明，入口隱藏 */
+/** 依環境決定面板模式：'standalone'｜'inapp'｜'prompt'｜'ios'｜'android'｜'desk'｜'done' */
+export function appMode({ standalone = false, inapp = false, os = 'other', prompt = false, installed = false } = {}) {
+  if (standalone) return 'standalone';
+  if (installed) return 'done';
+  if (inapp) return 'inapp';
+  if (os === 'ios') return 'ios';                                         /* iOS 沒有安裝提示，一律走分享 → 加入主畫面 */
+  if (prompt) return 'prompt';
+  if (os === 'android') return 'android';
+  return 'desk';
+}
+const isStandalone = () => {
+  try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch (e) { return false; }
+};
 function initApp() {
-  const entry = $('#app-entry'), go = $('#app-go');
-  if (!entry) return;
-  let standalone = false;
-  try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { /* 忽略 */ }
-  if (standalone) { entry.hidden = true; return; }
-  const ua = navigator.userAgent || '';
-  const os = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/i.test(ua) ? 'android' : '';
-  if (os) $$('#app-steps [data-os]').forEach((li) => { li.hidden = li.dataset.os !== os; });
-  if (inAppOf(ua)) $('#app-inapp').hidden = false;
-  let deferred = null;
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; go.hidden = false; });
-  addEventListener('appinstalled', () => { entry.hidden = true; go.hidden = true; });
+  const entry = $('#app-entry'), sheet = $('#s-app'), go = $('#app-go'), steps = $('#app-steps'), inapp = $('#app-inapp'), done = $('#app-done');
+  if (!entry || !sheet) return;
+  const os = platform();
+  let installed = false;
+  const bip = () => (typeof window !== 'undefined' && window.__bip) || null;
+  function paint() {
+    const mode = appMode({ standalone: isStandalone(), inapp: isInApp(), os, prompt: !!bip(), installed });
+    sheet.dataset.mode = mode;
+    entry.hidden = mode === 'standalone';
+    go.hidden = mode !== 'prompt';
+    const stepOs = mode === 'prompt' || mode === 'inapp' || mode === 'done' ? '' : mode;
+    steps.hidden = !stepOs;
+    $$('[data-os]', steps).forEach((li) => { li.hidden = li.dataset.os !== stepOs; });
+    inapp.hidden = mode !== 'inapp';
+    if (mode === 'inapp' && !inapp.firstChild) {
+      const ext = externalMode(), href = browserUrl(ext);
+      inapp.innerHTML = `<p class="app-k">${appInappTitle(os)}</p>
+        ${href ? `<a class="cta cta-main gl gl-ink cta-ext" href="${esc(href)}" rel="noopener" data-ev="app.inapp.open"><span class="lbl-l"><span class="lead-ic"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg></span><span class="lbl">${OPEN_LBL[ext]}</span></span><span class="go"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></a>` : ''}
+        <div class="g-steps">${MENU_ART(os)}<p class="g-step">${menuStep(inAppName(), os, true)}</p></div>
+        <p class="note">開啟後再點「加入主畫面」</p>`;
+    }
+    done.hidden = mode !== 'done';
+  }
+  paint();
+  addEventListener('beforeinstallprompt', () => setTimeout(paint, 0));   /* head 內的監聽已 preventDefault 並存入 window.__bip */
+  addEventListener('appinstalled', () => {
+    installed = true; window.__bip = null;
+    track('app.installed', 'click', {});
+    paint();
+    entry.hidden = true;
+  });
+  try { matchMedia('(display-mode: standalone)').addEventListener('change', paint); } catch (e) { /* 舊瀏覽器 */ }
   go.addEventListener('click', async () => {
-    if (!deferred) return;
-    const d = deferred; deferred = null;
-    try { d.prompt(); await d.userChoice; } catch (e) { /* 使用者取消 */ }
-    go.hidden = true;
+    const d = bip();
+    track('app.prompt', 'click', {});
+    if (!d) { paint(); return; }
+    window.__bip = null;
+    go.disabled = true;
+    try { d.prompt(); await d.userChoice; } catch (e) { /* 使用者取消或提示失效 */ }
+    go.disabled = false;
+    paint();
   });
 }
 

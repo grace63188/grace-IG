@@ -13,11 +13,11 @@
      才顯示原本的 App 內建瀏覽器卡片（手動鈕不變）；本頁跳轉失敗過一次或網址帶 xj=1（剛跳轉過來）即不再自動跳。iPhone 的 IG／FB／Threads 不跳
    - 已登入回訪：撕票後直接進準備頁
    - 「加入學院官方 LINE」移到測驗結果頁（LINE 登入者，見 quiz.js）；切換帳號在頂部頭像 chip 選單 */
-import { $, $$, esc } from './core.js?v=20261226b';
-import { session, login, logout, onAuth, initial, isInApp, inAppName, platform, externalMode, externalUrl, openInBrowser, markLoginUrl, autoJumpMode, autoJumpUrl } from './auth.js?v=20261226b';
-import { sfx, isMuted, setMuted, onMute } from './sound.js?v=20261226b';
-import { track } from './track.js?v=20261226b';
-import { OA_URL } from './quiz.js?v=20261226b';
+import { $, $$, esc } from './core.js?v=20261226c';
+import { session, login, logout, onAuth, initial, isInApp, inAppName, platform, externalMode, externalUrl, openInBrowser, markLoginUrl, autoJumpMode, autoJumpUrl } from './auth.js?v=20261226c';
+import { sfx, isMuted, setMuted, onMute } from './sound.js?v=20261226c';
+import { track } from './track.js?v=20261226c';
+import { OA_URL } from './quiz.js?v=20261226c';
 
 export const RITE_MAIN = '接下來所有作答都沒有標準答案，請誠實作答！';
 export const RITE_SUB = '選最像平常的妳就好';
@@ -44,10 +44,12 @@ export function menuStep(n, os, html = false) {
 }
 /** 外部開啟按鈕文字 */
 export const OPEN_LBL = { intent: '用 Chrome 開啟', line: '用瀏覽器開啟' };
+/** App 內建瀏覽器開啟方式的卡片標題（加入主畫面用）：iOS 用 Safari、Android 用 Chrome */
+export const appInappTitle = (os) => `請先用 ${os === 'ios' ? 'Safari' : os === 'android' ? 'Chrome' : 'Safari／Chrome'} 開啟`;
 /** 嘗試開啟後仍停在本頁的等待時間 */
 const STAY_MS = 1500;
 /** 右上角選單插圖：App 頂部列（關閉、網址、選單鈕），選單鈕外圈香檳金脈動，弧形箭頭指向它 */
-const MENU_ART = (os) => `<svg class="g-art" viewBox="0 0 300 100" aria-hidden="true" focusable="false">
+export const MENU_ART = (os) => `<svg class="g-art" viewBox="0 0 300 100" aria-hidden="true" focusable="false">
   <rect class="g-bar" x="1.5" y="1.5" width="297" height="50" rx="16"/>
   <path class="g-x" d="M20 19l14 14M34 19 20 33"/>
   <rect class="g-url" x="58" y="20" width="118" height="12" rx="6"/>

@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "校長IG中心",
+  "short_name": "校長IG中心",
+  "description": "學院課程、體驗課程、一對一諮詢、自我測驗、內容頻道、限時活動與客服窗口，一頁找到。",
+  "lang": "zh-Hant-TW",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0F1015",
+  "background_color": "#0F1015",
+  "categories": ["education"],
+  "icons": [
+    { "src": "assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
