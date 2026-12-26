@@ -65,3 +65,14 @@ test('動態：只用 transform／opacity／filter；減少動態有對應；無
   assert.match(css, /--t-panel:520ms/);
   for (const f of ['index.html', 'assets/css/pass.css', 'assets/js/pass.js', 'privacy.html']) assert.doesNotMatch(read(f), /\p{Extended_Pictographic}/u, f);
 });
+
+test('隱私權政策：首頁本站設定不放；登入卡（LINE／Google 登入鈕下方的登入告知）連到 privacy.html，代號 rite.privacy', () => {
+  const set = home.slice(home.indexOf('id="g-set"'), home.indexOf('</section>', home.indexOf('id="g-set"')));
+  assert.doesNotMatch(set, /privacy\.html|隱私權政策/);
+  assert.doesNotMatch(home, /href="privacy\.html"/);
+  const gate = read('assets/js/gate.js');
+  assert.match(gate, /export const PRIVACY_URL = 'privacy\.html';/);
+  assert.match(gate, /<a class="priv-a" href="\$\{PRIVACY_URL\}" target="_blank" rel="noopener" data-ev="rite\.privacy">隱私權政策<\/a>/);
+  assert.match(gate, /\$\{authHtml\(msg\)\}\$\{notice\(\)\}/);
+  assert.match(gate, /\$\{pendingHtml\(\)\}\$\{notice\(\)\}/);
+});

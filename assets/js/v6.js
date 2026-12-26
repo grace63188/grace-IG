@@ -6,20 +6,20 @@
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261226f';
-import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261226f';
-import { initQuiz } from './quiz.js?v=20261226f';
-import { initTickets } from './ticket.js?v=20261226f';
-import { loadConfig } from './config.js?v=20261226f';
-import { initSound, sfx } from './sound.js?v=20261226f';
-import { initTracking, track } from './track.js?v=20261226f';
-import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261226f';
-import { initGate, errText } from './gate.js?v=20261226f';
-import { initIntro } from './intro.js?v=20261226f';
-import { initEnroll } from './enroll.js?v=20261226f';
-import { renderConsult } from './consult.js?v=20261226f';
-import { replay as replayIntro } from './intro.js?v=20261226f';
-import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261226f';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261226h';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261226h';
+import { initQuiz } from './quiz.js?v=20261226h';
+import { initTickets } from './ticket.js?v=20261226h';
+import { loadConfig } from './config.js?v=20261226h';
+import { initSound, sfx } from './sound.js?v=20261226h';
+import { initTracking, track } from './track.js?v=20261226h';
+import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261226h';
+import { initGate, errText } from './gate.js?v=20261226h';
+import { initIntro } from './intro.js?v=20261226h';
+import { initEnroll } from './enroll.js?v=20261226h';
+import { renderConsult } from './consult.js?v=20261226h';
+import { replay as replayIntro } from './intro.js?v=20261226h';
+import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261226h';
 
 const root = document.documentElement;
 const FB = fallback();
