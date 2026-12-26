@@ -4,7 +4,7 @@
    - data/*.json（直播、PODCAST、活動、諮詢、設定）：一律走網路，不經快取
    - 其他網域（資料中心 GAS、事件追蹤、IP 查詢、LINE／Google 登入、字型）與非 GET 請求：完全不經手，交由瀏覽器處理
    - 每次部署更新 VERSION（與 index.html 的資源版本相同）：新版立即接手（skipWaiting＋clients.claim），舊版快取於 activate 時刪除 */
-const VERSION = '20261226c';
+const VERSION = '20261226d';
 const PREFIX = 'grace-ig-';
 const CACHE = PREFIX + VERSION;
 const OFFLINE = new URL('offline.html', self.registration.scope).href;

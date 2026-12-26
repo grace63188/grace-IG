@@ -4,7 +4,7 @@
    - 互動：指標聚光＋3D 傾斜（細指標）；按壓存根先裂開、點擊撕下（連結為原生 <a>，照常立即開啟）；存根磁吸
    - 測驗結果「正式入學」主卡：出票口印出 → 撕線畫出 → 印章落下 → 標題光掃（標記由 quiz.js 直接輸出）
    - 只動 transform／opacity／filter；離開畫面暫停循環動畫；減少動態時為靜態完成狀態 */
-import { reduced } from './core.js?v=20261226c';
+import { reduced } from './core.js?v=20261226d';
 
 const U = 'https://www.graceschool.com.tw';
 const FINE = { get matches() { try { return matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) { return false; } } };

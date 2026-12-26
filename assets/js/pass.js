@@ -5,10 +5,10 @@
    - 先逛逛（測驗結果頁）：捲到免費資源並亮一下
    - 加入主畫面：瀏覽器提供安裝提示時「安裝 App」鈕，iOS 為分享 → 加入主畫面步驟，App 內建瀏覽器先引導用瀏覽器開啟；在主畫面 App 中開啟時隱藏入口
    只動 transform／opacity／filter；減少動態：不位移、不縮放，只淡入淡出 */
-import { $, $$, reduced, esc } from './core.js?v=20261226c';
-import { track } from './track.js?v=20261226c';
-import { isInApp, inAppName, platform, externalMode, browserUrl } from './auth.js?v=20261226c';
-import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261226c';
+import { $, $$, reduced, esc } from './core.js?v=20261226d';
+import { track } from './track.js?v=20261226d';
+import { isInApp, inAppName, platform, externalMode, browserUrl } from './auth.js?v=20261226d';
+import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261226d';
 
 const root = document.documentElement;
 const EO = 'cubic-bezier(.23,1,.32,1)', EI = 'cubic-bezier(.55,0,1,.45)';
