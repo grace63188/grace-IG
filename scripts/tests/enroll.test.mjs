@@ -69,7 +69,7 @@ test('全站：不再出現 10 萬、首次儲值、指令訂製、項數；不�
   }
   assert.doesNotMatch(read('assets/js/v6.js'), /\.length\} 項|class="n"/);
   assert.doesNotMatch(read('assets/css/v6.css'), /\.cnt\{|summary \.n\{/);
-  assert.match(read('assets/css/v6.css'), /\.acc summary svg\{margin-left:auto;/);
+  assert.doesNotMatch(read('assets/css/v6.css'), /\.acc[ {]/);
 });
 
 test('諮詢項目：名稱與官網一致（content.json 與備援 JSON）', () => {

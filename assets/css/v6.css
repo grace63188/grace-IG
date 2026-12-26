@@ -169,19 +169,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .path-2 .cta .go{width:30px;height:30px}
 .items{display:flex;flex-direction:column;gap:10px}
 .items .unit{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-weight:400;letter-spacing:.04em}
-.acc{display:flex;flex-direction:column;border-radius:var(--r-inner);box-shadow:var(--dn-sm);padding:4px 6px}
-.acc details + details{box-shadow:inset 0 1px 0 rgba(163,163,160,.28)}
-.acc summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 10px;cursor:pointer;font-size:14.5px;font-weight:500;letter-spacing:.04em;border-radius:12px}
-.acc summary::-webkit-details-marker{display:none}
-.acc summary svg{margin-left:auto;width:15px;height:15px;stroke-width:1.9;color:var(--ink-3);transition:transform var(--t-ui) var(--ease-out);transform:rotate(90deg)}
-.acc details[open] summary svg{transform:rotate(-90deg)}
-.acc ul{padding:0 10px 10px;display:flex;flex-direction:column;gap:2px}
-.acc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0}
-.acc li b{font-size:14.5px;font-weight:500}
-.acc li .p{font-size:14.5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-.acc li .p em{font-style:normal;font-size:11px;color:var(--ink-3);margin-right:3px}
-.acc li .p small{font-size:11.5px;color:var(--ink-3);margin-left:3px;font-weight:400}
-.acc li .d{grid-column:1 / -1;font-size:12.5px;color:var(--ink-3);line-height:1.5}
 
 /* ---------- 電腦版 ---------- */
 @media (min-width:768px){

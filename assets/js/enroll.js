@@ -4,7 +4,7 @@
    - 互動：指標聚光＋3D 傾斜（細指標）；按壓存根先裂開、點擊撕下（連結為原生 <a>，照常立即開啟）；存根磁吸
    - 測驗結果「正式入學」主卡：出票口印出 → 撕線畫出 → 印章落下 → 標題光掃（標記由 quiz.js 直接輸出）
    - 只動 transform／opacity／filter；離開畫面暫停循環動畫；減少動態時為靜態完成狀態 */
-import { reduced } from './core.js?v=20261225c';
+import { reduced } from './core.js?v=20261226a';
 
 const U = 'https://www.graceschool.com.tw';
 const FINE = { get matches() { try { return matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) { return false; } } };
@@ -20,14 +20,14 @@ export const URLS = {
 
 export const STEPS = {
   enroll: [
-    { n: '註冊帳號', s: 'LINE／Google／Email', go: '前往註冊', href: URLS.enroll, ev: 'study.step.register' },
-    { n: '補齊資料', s: '綁定官方 LINE', go: '前往個人專區', href: URLS.member, ev: 'study.step.profile' },
+    { n: '註冊帳號', s: 'LINE／Google／Email', go: '前往註冊', href: URLS.enroll, ev: 'enroll.step.register' },
+    { n: '補齊資料', s: '綁定官方 LINE', go: '前往個人專區', href: URLS.member, ev: 'enroll.step.profile' },
     { n: '入學考', s: '含真人驗證・通過成為入學生', go: '', href: '', ev: '' },
-    { n: '指定儲值', s: '7 天內 <span class="en">$39,999</span>・開通打底層', go: '前往儲值', href: URLS.topup, ev: 'study.step.topup' },
+    { n: '指定儲值', s: '7 天內 <span class="en">$39,999</span>・開通打底層', go: '前往儲值', href: URLS.topup, ev: 'enroll.step.topup' },
   ],
   consult: [
     { n: '登入官網', s: '', go: '前往登入', href: URLS.login, ev: 'consult.step.login' },
-    { n: '選購諮詢', s: '', go: '前往選購', href: URLS.consult, ev: 'consult.step.list' },
+    { n: '選購諮詢', s: '', go: '前往選購', href: URLS.consult, ev: 'consult.step.buy' },
     { n: '填寫諮詢單', s: '7 天內完成・同時選擇時段', go: '前往個人專區', href: URLS.member, ev: 'consult.step.form' },
   ],
 };

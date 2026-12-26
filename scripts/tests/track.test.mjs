@@ -13,9 +13,11 @@ const CODE = /^[a-z0-9_.-]{1,24}$/;                                   /* out／v
 const CLICKS = ['key.quiz', 'key.study', 'key.event', 'key.live', 'key.follow', 'key.consult', 'now.live', 'now.event', 'now.podcast', 'now.ig',
   'foot.line_academy', 'foot.line_sampler', 'foot.reply_time', 'study.tab.academy', 'study.tab.sampler', 'consult.enroll', 'consult.group.open.open',
   'quiz.start', 'quiz.switch', 'quiz.tab.member', 'quiz.tab.guest', 'quiz.enroll', 'quiz.share_line', 'quiz.go.consult', 'quiz.go.browse', 'quiz.go.try', 'quiz.save', 'quiz.prev', 'quiz.next', 'quiz.close', 'quiz.open',
-  'rite.open', 'rite.start', 'rite.switch', 'rite.close', 'live.close', 'who.menu', 'who.switch', 'auth.inapp.open'];
+  'rite.open', 'rite.start', 'rite.switch', 'rite.close', 'live.close', 'who.menu', 'who.switch', 'auth.inapp.open',
+  'consult.group.open', 'consult.group.course', 'consult.group.case', 'consult.group.ai'];
 const LINKS = ['study.academy.site', 'study.sampler.course1', 'study.sampler.group', 'study.sampler.site', 'event.go', 'event.ig', 'live.calendar', 'live.ig',
-  'follow.ig_principal', 'follow.ig_official', 'follow.youtube', 'follow.podcast', 'follow.podcast_latest', 'consult.book', 'quiz.backend'];
+  'follow.ig_principal', 'follow.ig_official', 'follow.youtube', 'follow.podcast', 'follow.podcast_latest', 'consult.book', 'quiz.backend',
+  'enroll.step.register', 'enroll.step.profile', 'enroll.step.topup', 'consult.step.login', 'consult.step.buy', 'consult.step.form', 'consult.item.referral'];
 
 const valid = (w) => NAMES.includes(w.n) && !['login_done', 'quiz_done'].includes(w.n) && (['out', 'view'].includes(w.n) ? CODE.test(w.k) : (!KEYS[w.n] || KEYS[w.n].includes(w.k)));
 

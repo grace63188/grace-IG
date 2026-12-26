@@ -8,9 +8,9 @@
    - 示範模式：只寫入本機佇列，不送出、不讀 IP，也不在主控台列印任何內容
    - 點擊自動收集：document 擷取階段監聽 [data-ev]；動態事件由各模組呼叫 track()
    - 點擊與畫面分開（CONTRACT 1.2）：act 為 view／close／toggle（或 meta.auto）的畫面變化送 n=view、k=元素代號，不算點擊；
-     外連 <a data-ev> 送 n=out、k=元素代號、v=按鈕文字、u=網域＋路徑；作答 quiz_q 的 v＝「題號:選項」（選項 0 起，不含任何文字） */
-import { isDemo } from './config.js?v=20261225c';
-import { post, beacon as sendBeacon, setIdentity, fetchIp } from './api.js?v=20261225c';
+     外連 <a data-ev> 送 n=out、k=元素代號、v=按鈕文字（有 data-ev-label 時用它）、u=網域＋路徑；作答 quiz_q 的 v＝「題號:選項」（選項 0 起，不含任何文字） */
+import { isDemo } from './config.js?v=20261226a';
+import { post, beacon as sendBeacon, setIdentity, fetchIp } from './api.js?v=20261226a';
 
 export const Q_KEY = 'gh.q';
 export const DID_KEY = 'gh.did';
@@ -229,7 +229,7 @@ export function initTracking() {
     if (t.dataset.evMeta) { try { Object.assign(meta, JSON.parse(t.dataset.evMeta)); } catch (x) { /* 忽略 */ } }
     if (t.dataset.ev.startsWith('now.')) meta.label = t.textContent.replace(/\s+/g, ' ').trim().slice(0, 80);
     const link = t.tagName === 'A' && t.href;
-    if (link) { meta.href = t.href; meta.text = (t.textContent || t.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 80); }
+    if (link) { meta.href = t.href; meta.text = (t.dataset.evLabel || t.textContent || t.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 80); }
     track(t.dataset.ev, link ? 'link' : 'click', meta);
   }, true);
   /* <details data-ev-toggle> 展開／收合 */

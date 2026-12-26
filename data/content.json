@@ -9,39 +9,53 @@
         "scope": "可獨立下單・無專區限制",
         "items": [
           {
+            "id": "career",
             "name": "職涯規劃",
             "price": "6,500",
-            "desc": "梳理方向、統整定位，使未來節奏更有序"
+            "desc": "梳理方向、統整定位，使未來節奏更有序",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000001"
           },
           {
+            "id": "layout",
             "name": "版面健檢",
             "price": "8,800",
-            "desc": "強化視覺呈現與排版調性，打造專業形象"
+            "desc": "強化視覺呈現與排版調性，打造專業形象",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000002"
           },
           {
+            "id": "event",
             "name": "活動設計",
             "price": "10,000",
-            "desc": "規劃流程、節奏與細節，形成可執行的活動方案"
+            "desc": "規劃流程、節奏與細節，形成可執行的活動方案",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000003"
           },
           {
+            "id": "plan",
             "name": "佈局設計",
             "price": "8,800",
-            "desc": "建立年度配置，形成清晰規劃邏輯"
+            "desc": "建立年度配置，形成清晰規劃邏輯",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000004"
           },
           {
+            "id": "output",
             "name": "輸出強化",
             "price": "10,000",
-            "desc": "提升內容產出速度、邏輯密度與呈現品質"
+            "desc": "提升內容產出速度、邏輯密度與呈現品質",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000005"
           },
           {
-            "name": "戰友輔助",
-            "price": "12,000",
-            "desc": "協助組合團隊節奏與分工，使推動更順暢"
-          },
-          {
+            "id": "referral",
             "name": "校長引薦計畫",
             "price": "20,000",
-            "desc": "提供專業推薦、合作方向與曝光機會"
+            "desc": "提供專業推薦、合作方向與曝光機會",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000006"
+          },
+          {
+            "id": "ally",
+            "name": "戰友輔助",
+            "price": "12,000",
+            "desc": "協助組合團隊節奏與分工，使推動更順暢",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000007"
           }
         ]
       },
@@ -51,9 +65,12 @@
         "scope": "適用正課區",
         "items": [
           {
+            "id": "tutor",
             "name": "課後輔導",
             "price": "8,800",
-            "desc": "針對已完成的正課內容拆清卡點，形成可立即使用的方法"
+            "desc": "針對已完成的正課內容拆清卡點，形成可立即使用的方法",
+            "note": "需已購對應正課，若有課後作業須先完成",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000009"
           }
         ]
       },
@@ -63,9 +80,12 @@
         "scope": "適用案例專區",
         "items": [
           {
+            "id": "case",
             "name": "案例指導",
             "price": "9,000",
-            "desc": "以真實案例拆出問題根源，形成精準處理策略"
+            "desc": "以真實案例拆出問題根源，形成精準處理策略",
+            "note": "需持有該案例的購買紀錄",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000010"
           }
         ]
       },
@@ -75,9 +95,12 @@
         "scope": "適用 AI 應用專區",
         "items": [
           {
+            "id": "ai",
             "name": "AI策略調整",
             "price": "8,800",
-            "desc": "調整 AI 操作邏輯，使產出更快速、更精準"
+            "desc": "調整 AI 操作邏輯，使產出更快速、更精準",
+            "note": "需持有 AI應用專區任一項的購買紀錄",
+            "url": "https://www.graceschool.com.tw/web/product/consult_course_in.jsp?cd_id=CD0020000000011"
           }
         ]
       }
