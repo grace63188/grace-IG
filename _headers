@@ -7,6 +7,9 @@
 /admin/admin.*.js
   Cache-Control: public, max-age=31536000, immutable
 
+/admin/labels.*.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /admin/admin.*.css
   Cache-Control: public, max-age=31536000, immutable
 
