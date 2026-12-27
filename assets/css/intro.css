@@ -112,3 +112,38 @@ html.intro-play [data-land]{z-index:91}
 }
 @media (max-height:640px) and (max-width:767px){ .intro{--lw:min(46vw,200px)} }
 @media (forced-colors:active){ .ie-rule{background:CanvasText} .intro-halo,.intro-sheen,.intro-ring,.intro-flash,.intro-bloom,.intro-shock,.intro-trails{display:none} }
+
+/* =========================================================
+   開場 v6（intro6.js）：影片疊層（WebGL 畫布）蓋在真正的首頁之上，首頁依同一條時間軸縮放
+   intro-v6 播放中／intro-v6-on 畫布已出第一格（待機畫面可以撤掉）／intro-v6-page 首頁開始透出／intro-v6-home 鏡頭已穿過 Logo（SKIP 改深色）
+   intro-wait：已按 Enter、影片還在下載（最多等 2.5 秒，逾時改播舊版開場）
+   ========================================================= */
+.intro-cv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;display:none;pointer-events:none}
+.intro-vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+html.intro-v6 .intro{display:block;cursor:default}
+html.intro-v6 .intro-cv{display:block;animation:intro-fade 250ms cubic-bezier(.23,1,.32,1) both}
+html.intro-v6 .intro-act{pointer-events:none}
+html.intro-v6-on .intro-bg,html.intro-v6-on .intro-mark,html.intro-v6-on .intro-act,html.intro-v6-on .intro-bloom,html.intro-v6-on .intro-shock,html.intro-v6-on .intro-flash{display:none}
+html.intro-v6-on{background:#000}
+html.intro-v6-on body{background:none}
+html.intro-v6 .page{pointer-events:none}
+html.intro-v6-on .page{overflow:visible;visibility:hidden}
+html.intro-v6-on.intro-v6-page .page{visibility:visible}
+html.intro-v6-on .mast,html.intro-v6-on .home,html.intro-v6-on .pass-paper,html.intro-v6-on .ps-perf,html.intro-v6-on .ps-code,html.intro-v6-on .ps-after{opacity:1}
+.intro6-plate{position:absolute;z-index:-1;pointer-events:none}
+.intro6-feather{position:absolute;z-index:2147483000;pointer-events:none;opacity:0;box-shadow:0 0 0 40vmax #000;
+  background:linear-gradient(90deg,#000 0,rgba(0,0,0,.875) 1.75%,rgba(0,0,0,.646) 3.5%,rgba(0,0,0,.35) 5.25%,rgba(0,0,0,0) 7%,rgba(0,0,0,0) 93%,rgba(0,0,0,.35) 94.75%,rgba(0,0,0,.646) 96.5%,rgba(0,0,0,.875) 98.25%,#000 100%),
+             linear-gradient(180deg,#000 0,rgba(0,0,0,.875) 1.75%,rgba(0,0,0,.646) 3.5%,rgba(0,0,0,.35) 5.25%,rgba(0,0,0,0) 7%,rgba(0,0,0,0) 93%,rgba(0,0,0,.35) 94.75%,rgba(0,0,0,.646) 96.5%,rgba(0,0,0,.875) 98.25%,#000 100%)}
+/* SKIP：播放中維持可見；細框膠囊，黑底時淺色、到了首頁轉深色（點擊範圍仍是 44px） */
+html.intro-v6 .intro-skip{z-index:5;top:max(6px, env(safe-area-inset-top, 0px));right:max(14px, env(safe-area-inset-right, 0px));min-width:54px;padding:0;animation:none;opacity:1;
+  color:rgba(237,230,214,.85);transition:color 400ms ease}
+html.intro-v6 .intro-skip::before{content:"";position:absolute;left:0;right:0;top:50%;height:28px;margin-top:-14px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,204,122,.22);transition:box-shadow 400ms ease}
+html.intro-v6.intro-v6-home .intro-skip{color:rgba(61,54,46,.85)}
+html.intro-v6.intro-v6-home .intro-skip::before{box-shadow:inset 0 0 0 1px rgba(77,66,51,.3)}
+/* 等待影片：ENTER 的髮絲線來回流動 */
+html.intro-wait .intro-enter{pointer-events:none}
+html.intro-wait .ie-t,html.intro-wait .ie-arw{opacity:.45;transition:opacity 200ms ease}
+@media (prefers-reduced-motion:no-preference){
+  html.intro-wait .ie-rule{animation:ie-wait 900ms cubic-bezier(.65,0,.35,1) infinite alternate}
+}
+@keyframes ie-wait{from{transform:scaleX(.2)}to{transform:scaleX(1)}}

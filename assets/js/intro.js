@@ -7,10 +7,13 @@
    - 畫面與音效共用同一個 TL：關鍵影格、衝擊、whoosh、riser、落位 tick、Logo 落定的 shimmer 都由 TL 推算
    - 只動 transform／opacity（Web Animations API）；動畫結束一律 cancel()，不留任何 inline 樣式
    - 減少動態：不旋轉，只做淡入淡出；Enter 的點擊同時解鎖音效（瀏覽器需要使用者互動才能出聲）
-   - 播放中點任一處或按 Enter／Esc：快轉到結尾，開場音效子音軌快速淡出 */
-import { $, $$, reduced, setInert } from './core.js?v=20261226i';
-import { sfx, unlock, hushIntro, clock } from './sound.js?v=20261226i';
-import { track } from './track.js?v=20261226i';
+   - 播放中點任一處或按 Enter／Esc：快轉到結尾，開場音效子音軌快速淡出
+   v6（intro6.js，金鷹開場）：完整開場優先播 v6——待機時動態匯入並下載影片；按 Enter 時已就緒就播，
+   還在下載最多等 2.5 秒（intro-wait），逾時、不支援（無 WebGL／H.264、慢速裝置、省流量）或起播失敗 → 播本檔的環繞開場
+   v6 播放中 SKIP 一直可見，按 SKIP 或 Esc 以 200ms 交叉淡化露出首頁；減少動態維持只淡入淡出 */
+import { $, $$, reduced, setInert } from './core.js?v=20261227a';
+import { sfx, unlock, hushIntro, clock } from './sound.js?v=20261227a';
+import { track } from './track.js?v=20261227a';
 
 export const INTRO_KEY = 'grace.intro.seen';
 const OLD_KEY = 'grace.intro.v1';                            /* 舊版（每個工作階段一次）的紀錄，僅清除 */
@@ -201,10 +204,12 @@ export function markSeen() {
 }
 try { sessionStorage.removeItem(OLD_KEY); } catch (e) { /* 無法存取 */ }
 let state = 'off', anims = [], opts = {}, inerted = false, pre = null, preTimer = 0;
+let v6 = null;                                              /* { mod, ready: Promise<boolean>, ok } */
+const V6_WAIT = 2500;
 const el = {};
 const canAnimate = () => typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
 
-function noScroll(e) { if (state === 'idle' || state === 'play') e.preventDefault(); }
+function noScroll(e) { if (state === 'idle' || state === 'play' || state === 'wait' || state === 'play6') e.preventDefault(); }
 
 /* ---------- 預先建立（待機時） ----------
    入口卡、殘影、光軌的關鍵影格多（每個元素上百格），在 Enter 那一下才產生與解析，手機上會讓第一格延遲上百毫秒、吃掉 120ms 的蓄力。
@@ -266,7 +271,7 @@ function cleanup() {
   if (el.shock) { el.shock.style.width = el.shock.style.height = ''; }
   if (el.trails) el.trails.textContent = '';
   root.style.removeProperty('--ig-t'); root.style.removeProperty('--ig-st');
-  root.classList.remove('intro-full', 'intro-brief', 'intro-hold', 'intro-play', 'intro-landed');
+  root.classList.remove('intro-full', 'intro-brief', 'intro-hold', 'intro-play', 'intro-landed', 'intro-wait');
   if (inerted) { setInert(el.page, false); inerted = false; }
   el.box && el.box.removeAttribute('aria-hidden');
   state = 'done';
@@ -285,7 +290,10 @@ function fadeAway({ hold = 0, out = 220, inDur = 320, ease = EASE_IN } = {}) {
 }
 
 export function skip(via = 'button') {
-  if (state !== 'idle') return;
+  if (state === 'play6') { skip6(via); return; }
+  if (state !== 'idle' && state !== 'wait') return;
+  if (v6 && v6.mod && !v6.mod.isReady()) v6.mod.cancel();      /* 不看了：停止下載影片 */
+  root.classList.remove('intro-wait');
   state = 'leaving';
   dropPre();
   markSeen();
@@ -307,6 +315,60 @@ export function enter(via = 'button') {
     fadeAway({ out: 300, inDur: 300, ease: 'ease-out' });
     return;
   }
+  /* v6：就緒就播；還在下載就等一下（SKIP 仍可按）；其餘情況播環繞開場 */
+  if (v6 && v6.ok !== false) {
+    state = 'wait';
+    dropPre();
+    const tm = setTimeout(() => { if (state === 'wait') root.classList.add('intro-wait'); }, 180);
+    Promise.race([v6.ready, new Promise((r) => setTimeout(() => r(null), V6_WAIT))]).then((ok) => {
+      clearTimeout(tm);
+      if (state !== 'wait') return;
+      root.classList.remove('intro-wait');
+      if (ok === true && play6()) return;
+      state = 'idle';
+      playLegacy();
+    });
+    return;
+  }
+  playLegacy();
+}
+
+/* ---------- v6（金鷹開場） ---------- */
+/** 待機時開始準備：動態匯入 intro6.js 並下載影片；任何失敗都只是改播環繞開場 */
+function primeV6() {
+  if (reduced() || !canAnimate()) return;
+  if (v6 && v6.ok !== false) return;
+  const me = { mod: null, ok: null, ready: null };
+  me.ready = import('./intro6.js?v=20261227a')
+    .then((m) => { me.mod = m; return m.prepare(); })
+    .then((ok) => { me.ok = !!ok; return me.ok; }, () => { me.ok = false; return false; });
+  v6 = me;
+}
+function play6() {
+  const ss0 = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); root.style.scrollBehavior = ss0;
+  let run = null;
+  try {
+    run = v6.mod.play({
+      onShow: () => root.classList.remove('intro-full', 'intro-hold'),
+      onEnd: () => { if (state === 'play6') cleanup(); },
+    });
+  } catch (e) { run = null; }
+  if (!run) { root.classList.remove('intro-v6', 'intro-v6-on', 'intro-v6-page', 'intro-v6-home'); return false; }
+  state = 'play6';
+  return true;
+}
+/** v6 播放中按 SKIP／Esc：200ms 交叉淡化到首頁 */
+function skip6(via) {
+  if (state !== 'play6') return;
+  state = 'leave6';
+  markSeen();
+  track('intro.skip', 'click', { via });
+  v6.mod.leave(() => { if (state === 'leave6') cleanup(); });
+}
+
+/* ---------- 環繞開場（v6 無法播放時） ---------- */
+function playLegacy() {
+  if (state !== 'idle') return;
   state = 'play';
 
   /* 1. 量最終位置（版面已就緒，只是被遮住） */
@@ -410,7 +472,7 @@ function brief() {
 
 /** 預覽「重播開場」 */
 export function replay() {
-  if (!el.box || state === 'play' || state === 'idle' || state === 'leaving') return false;
+  if (!el.box || state === 'play' || state === 'idle' || state === 'leaving' || state === 'wait' || state === 'play6' || state === 'leave6') return false;
   if (opts.prepare) opts.prepare();
   const s0 = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); root.style.scrollBehavior = s0;
   root.setAttribute('data-intro', 'full');
@@ -418,6 +480,7 @@ export function replay() {
   setInert(el.page, true); inerted = true;
   state = 'idle';
   schedulePre();
+  primeV6();
   return true;
 }
 export const introState = () => state;
@@ -440,6 +503,7 @@ export function initIntro(o = {}) {
   el.box.addEventListener('touchmove', noScroll, { passive: false });
   document.addEventListener('keydown', (e) => {
     if (state === 'play' && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fastForward(); return; }
+    if (state === 'play6' || state === 'wait') { if (e.key === 'Escape') { e.preventDefault(); skip('esc'); } else if ([' ', 'Enter', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home'].includes(e.key)) e.preventDefault(); return; }
     if (state !== 'idle') return;
     if (e.key === 'Escape') { e.preventDefault(); skip('esc'); return; }
     const onBtn = e.target && e.target.closest && e.target.closest('button,a');
@@ -454,5 +518,6 @@ export function initIntro(o = {}) {
   setInert(el.page, true); inerted = true;
   state = 'idle';
   schedulePre();
+  primeV6();
   addEventListener('resize', () => { if (state === 'idle') { dropPre(); schedulePre(250); } });
 }

@@ -117,6 +117,51 @@ export function hushIntro() {
   setTimeout(() => { try { a.disconnect(); b.disconnect(); } catch (e) { /* 已釋放 */ } }, 400);
 }
 
+/* ---------- 開場 v6 的成品音軌（assets/intro/*.m4a） ----------
+   與畫面逐格對齊的母帶（振翅、掠過、重擊、鐘音），不經主音軌的高通／壓縮／低通，直接接到輸出；音量 TRACK_GAIN
+   仍受「音效」設定控制：靜音時不播放，播放中切換靜音立即生效；略過開場時 60ms 內淡出（hushTrack）
+   解碼在待機時以 OfflineAudioContext 完成（不需要使用者互動），Enter 之後只建立來源節點 */
+const TRACK_GAIN = 0.7;
+let trk = null;
+/** 解碼音檔（ArrayBuffer → AudioBuffer）；不支援或失敗回傳 null */
+export function decodeTrack(data) {
+  return new Promise((res) => {
+    try {
+      const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!OC || !data) { res(null); return; }
+      const oc = new OC(2, 1, 48000);
+      const p = oc.decodeAudioData(data, (b) => res(b), () => res(null));
+      if (p && p.then) p.then((b) => res(b), () => res(null));
+    } catch (e) { res(null); }
+  });
+}
+/** 自 offset 秒處開始播放；回傳 { pos() 目前播放位置（秒）, stop() }，無法播放時回傳 null */
+export function playTrack(buf, offset = 0) {
+  hushTrack();
+  if (muted || !unlocked || !buf) return null;
+  const c = ensure();
+  if (!c || offset >= buf.duration) return null;
+  try {
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = buf; g.gain.value = TRACK_GAIN;
+    src.connect(g); g.connect(c.destination);
+    const t0 = c.currentTime + 0.02;
+    src.start(t0, Math.max(0, offset));
+    const off = onMute((m) => { try { g.gain.setTargetAtTime(m ? 0 : TRACK_GAIN, c.currentTime, 0.015); } catch (e) { /* 已釋放 */ } });
+    const me = { src, g, off, pos: () => c.currentTime - t0 + Math.max(0, offset), stop: () => { if (trk === me) hushTrack(); } };
+    src.onended = () => { if (trk === me) { off(); trk = null; } };
+    trk = me;
+    return me;
+  } catch (e) { return null; }
+}
+/** 成品音軌在 60ms 內淡出並停止 */
+export function hushTrack() {
+  if (!trk || !ctx) return;
+  const { src, g, off } = trk, t = ctx.currentTime;
+  trk = null; off();
+  try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, 0.02); src.stop(t + 0.2); } catch (e) { /* 已停止 */ }
+}
+
 /* 倒數子音軌：記下所有來源節點，略過時可取消尚未發聲的部分 */
 function cdBus() {
   if (!cdB) {
