@@ -9,8 +9,8 @@
    - 點擊自動收集：document 擷取階段監聽 [data-ev]；動態事件由各模組呼叫 track()
    - 點擊與畫面分開（CONTRACT 1.2）：act 為 view／close／toggle（或 meta.auto）的畫面變化送 n=view、k=元素代號，不算點擊；
      外連 <a data-ev> 送 n=out、k=元素代號、v=按鈕文字（有 data-ev-label 時用它）、u=網域＋路徑；作答 quiz_q 的 v＝「題號:選項」（選項 0 起，不含任何文字） */
-import { isDemo } from './config.js?v=20261228d';
-import { post, beacon as sendBeacon, setIdentity, fetchIp } from './api.js?v=20261228d';
+import { isDemo } from './config.js?v=20261228f';
+import { post, beacon as sendBeacon, setIdentity, fetchIp } from './api.js?v=20261228f';
 
 export const Q_KEY = 'gh.q';
 export const DID_KEY = 'gh.did';
@@ -122,6 +122,10 @@ export function wire(el, act, meta = {}) {
     if (act === 'toggle') { const base = el.replace(/\.(open|close)$/, ''); return { n: 'view', k: code(/^consult\.group\./.test(base) ? 'consult.group' : base), v: /\.close$/.test(el) ? 'close' : 'open' }; }
     const v = meta.kind === 'ability' || meta.kind === 'career' ? meta.kind : String(meta.via || '');
     return { n: 'view', k: code(el), v: v.slice(0, 40) };
+  }
+  if (el === 'sampler.course' && act === 'link' && meta.href) {          /* 體驗課程：v＝「課程編號:名稱」 */
+    const id = Number.isInteger(meta.id) && meta.id > 0 ? String(meta.id) : '';
+    return { n: 'out', k: 'sampler.course', v: `${id}:${String(meta.text || '')}`.slice(0, 80), u: urlPart(meta.href) };
   }
   if (act === 'link' && meta.href) return { n: 'out', k: code(el), v: String(meta.text || '').slice(0, 80), u: urlPart(meta.href) };
   const sheetKey = { rite: 'quiz', quiz: 'quiz', auth: 'quiz', study: 'study', event: 'event', live: 'live', follow: 'follow', consult: 'consult' }[a] || a;

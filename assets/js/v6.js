@@ -6,20 +6,21 @@
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261228d';
-import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, liveMoreHTML, gcalUrl } from './live.js?v=20261228d';
-import { initQuiz } from './quiz.js?v=20261228d';
-import { initTickets } from './ticket.js?v=20261228d';
-import { loadConfig } from './config.js?v=20261228d';
-import { initSound, sfx } from './sound.js?v=20261228d';
-import { initTracking, track } from './track.js?v=20261228d';
-import { resume as resumeAuth, takeDeepLink, pendingLine, isInApp } from './auth.js?v=20261228d';
-import { initGate, errText } from './gate.js?v=20261228d';
-import { initIntro } from './intro.js?v=20261228d';
-import { initEnroll } from './enroll.js?v=20261228d';
-import { renderConsult } from './consult.js?v=20261228d';
-import { replay as replayIntro } from './intro.js?v=20261228d';
-import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261228d';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261228f';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, liveMoreHTML, gcalUrl } from './live.js?v=20261228f';
+import { initQuiz } from './quiz.js?v=20261228f';
+import { initTickets } from './ticket.js?v=20261228f';
+import { loadConfig } from './config.js?v=20261228f';
+import { initSound, sfx } from './sound.js?v=20261228f';
+import { initTracking, track } from './track.js?v=20261228f';
+import { resume as resumeAuth, takeDeepLink, pendingLine, isInApp } from './auth.js?v=20261228f';
+import { initGate, errText } from './gate.js?v=20261228f';
+import { initIntro } from './intro.js?v=20261228f';
+import { initEnroll } from './enroll.js?v=20261228f';
+import { renderConsult } from './consult.js?v=20261228f';
+import { paintSampler } from './sampler.js?v=20261228f';
+import { replay as replayIntro } from './intro.js?v=20261228f';
+import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261228f';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -392,7 +393,8 @@ async function start() {
   initTimed({ campaigns: FB.campaigns, live: FB.live });
   applyPodcast(FB.podcast || null);
 
-  const [content, podcast, live] = await Promise.all([getJSON('data/content.json'), getJSON('data/podcast.json'), getJSON('data/live.json')]);
+  const [content, podcast, live, sampler] = await Promise.all([getJSON('data/content.json'), getJSON('data/podcast.json'), getJSON('data/live.json'), getJSON('data/sampler.json')]);
+  paintSampler(sampler);                                                  /* 讀取失敗（null）或沒有課程：只留「前往 Sampler」 */
   if (content && content.consult) paintConsult(content.consult);
   const cps = content && content.events && Array.isArray(content.events.campaigns) ? content.events.campaigns : null;
   const liveOk = live && Array.isArray(live.events);

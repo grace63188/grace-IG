@@ -55,7 +55,7 @@ const attr = (tag, name) => {
 
 // ---------- 公開課程列表（HTML） ----------
 export const LISTING = `${BASE}/courses/`;
-const CARD_START = /<div\b[^>]*class\s*=\s*["'][^"']*\btutor-course-card\b[^"']*["'][^>]*>/gi;
+const CARD_START = /<div\b[^>]*class\s*=\s*["'](?:[^"']*\s)?tutor-course-card(?=[\s"'])[^>]*>/gi;
 const PAGER = /<(nav|div|ul)\b[^>]*class\s*=\s*["'][^"']*\b(tutor-pagination|pagination|page-numbers|nav-links)\b/i;
 
 /** 把列表頁切成一張張 Tutor 課程卡（最後一張截到分頁列之前） */
@@ -298,10 +298,10 @@ export async function buildSamplerData({ fetchImpl = globalThis.fetch, now = new
 
 // ---------- 診斷輸出 ----------
 export function diagTable(rows) {
-  const out = ['| # | Course | Category | Private | Enrollment | Price | Decision | Reason |', '|---|---|---|---|---|---|---|---|'];
+  const out = ['| # | Course | Category | Private | Enrollment | Price | Published | Decision | Reason |', '|---|---|---|---|---|---|---|---|---|'];
   rows.forEach((r, i) => {
     const price = r.price == null ? '' : r.regular != null && r.regular > r.price ? `${r.price} (was ${r.regular})` : String(r.price);
-    out.push(`| ${i + 1} | ${r.name} [id ${r.id || '-'}${r.productId ? `, product ${r.productId}` : ''}] | ${r.categories.join(', ') || '(none)'} | ${r.private} | ${r.enrollment}${r.cart ? ' (cart button)' : ''} | ${price} | ${r.shown ? 'SHOWN' : 'hidden'} | ${r.reasons.join('; ')} |`);
+    out.push(`| ${i + 1} | ${r.name} [id ${r.id || '-'}${r.productId ? `, product ${r.productId}` : ''}] | ${r.categories.join(', ') || '(none)'} | ${r.private} | ${r.enrollment}${r.cart ? ' (cart button)' : ''} | ${price} | ${String(r.date || '').slice(0, 10)} | ${r.shown ? 'SHOWN' : 'hidden'} | ${r.reasons.join('; ')} |`);
   });
   return out.join('\n');
 }

@@ -15,7 +15,7 @@ const CLICKS = ['key.quiz', 'key.study', 'key.event', 'key.live', 'key.follow', 
   'quiz.start', 'quiz.switch', 'quiz.tab.member', 'quiz.tab.guest', 'quiz.enroll', 'quiz.share_line', 'quiz.go.consult', 'quiz.go.browse', 'quiz.go.try', 'quiz.save', 'quiz.prev', 'quiz.next', 'quiz.close', 'quiz.open',
   'rite.open', 'rite.start', 'rite.switch', 'rite.close', 'live.close', 'who.menu', 'who.switch', 'auth.inapp.open',
   'consult.group.open', 'consult.group.course', 'consult.group.case', 'consult.group.ai'];
-const LINKS = ['study.academy.site', 'study.sampler.course1', 'study.sampler.group', 'study.sampler.site', 'event.go', 'event.ig', 'live.calendar', 'live.ig',
+const LINKS = ['study.academy.site', 'sampler.course', 'study.sampler.group', 'study.sampler.site', 'event.go', 'event.ig', 'live.calendar', 'live.ig',
   'follow.ig_principal', 'follow.ig_official', 'follow.youtube', 'follow.podcast', 'follow.podcast_latest', 'consult.book', 'quiz.backend',
   'enroll.step.register', 'enroll.step.profile', 'enroll.step.topup', 'consult.step.login', 'consult.step.buy', 'consult.step.form', 'consult.item.referral'];
 
