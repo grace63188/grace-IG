@@ -42,6 +42,10 @@ jobs:
           DIAG: ${{ github.event_name == 'push' && '1' || inputs.diag || '0' }}
         run: node scripts/update_sampler.mjs
 
+      - name: TEMP probe
+        if: ${{ github.event_name == 'push' }}
+        run: node scripts/tmp/probe.mjs
+
       - name: 有變更才 commit 並 push
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.diag != '1' }}
         run: |
