@@ -1,5 +1,5 @@
 /* 體驗課程：G.R.A.C.E Sampler 可購買的課程（data/sampler.json，由 sampler.yml 同步）
-   - 每門課一列：封面（延遲載入）、名稱、價格（特價時原價加刪除線）、黑曜石箭頭，點整列前往課程頁
+   - 每門課一列：封面（延遲載入）、名稱（最多兩行）＋下方價格（特價時售價後接刪除線原價）、黑曜石箭頭，點整列前往課程頁
    - 有課程：顯示課程列與「購課後可加入【✦Sampler智囊站】」
    - 沒有課程或讀取失敗：只留「前往 Sampler」
    - 追蹤：點課程＝外連 sampler.course（v＝「課程編號:名稱」，由 track.js 組成）
@@ -33,7 +33,7 @@ export function samplerHTML(courses) {
       : '<span class="sp-cv sp-cv-none" aria-hidden="true"></span>';
     const was = c.sale ? `<del class="sp-was en"><span class="sr-only">原價</span><em>NT$</em>${money(c.regular)}</del>` : '';
     const now = `<span class="p en">${c.sale ? '<span class="sr-only">特價</span>' : ''}<em>NT$</em>${money(c.price)}</span>`;
-    return `<li><a href="${esc(c.url)}" target="_blank" rel="noopener" data-ev="sampler.course" data-ev-meta='{"id":${c.id}}' data-ev-label="${esc(c.name)}">${cover}<span class="t">${esc(c.name)}</span><span class="sp-pr">${was}${now}</span>${arrow}</a></li>`;
+    return `<li><a href="${esc(c.url)}" target="_blank" rel="noopener" data-ev="sampler.course" data-ev-meta='{"id":${c.id}}' data-ev-label="${esc(c.name)}">${cover}<span class="sp-tx"><span class="t">${esc(c.name)}</span><span class="sp-pr">${now}${was}</span></span>${arrow}</a></li>`;
   }).join('');
 }
 

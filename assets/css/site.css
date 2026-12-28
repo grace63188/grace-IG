@@ -189,13 +189,15 @@ html:not(.js) [data-fill]{display:none!important}
 .spec-links .t{font-size:15px;font-weight:500;color:var(--ink);line-height:1.4}
 .spec-links .p{font-size:16px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .spec-links .p em{font-style:normal;font-size:11px;color:var(--mute);margin-right:3px;letter-spacing:.04em}
-/* 體驗課程（Sampler 同步）：同一款課程列，左側加 16:9 封面；特價時原價刪除線疊在售價上方 */
+/* 體驗課程（Sampler 同步）：同一款課程列，左側 16:9 封面；名稱下方為價格，特價時售價後接刪除線原價 */
 .sp-list[hidden],.inl[hidden]{display:none}
-.sp-list a{grid-template-columns:76px minmax(0,1fr) auto auto;gap:12px;padding:8px 8px 8px 8px}
-.sp-cv{display:block;width:76px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--clay);box-shadow:var(--dn-sm)}
+.sp-list a{grid-template-columns:84px minmax(0,1fr) auto;gap:12px;padding:8px}
+.sp-cv{display:block;width:84px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--clay);box-shadow:var(--dn-sm)}
 .sp-cv img{display:block;width:100%;height:100%;object-fit:cover}
+.sp-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
 .sp-list .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14.5px}
-.sp-pr{display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.2}
+.sp-pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;line-height:1.2}
+.sp-list .p{font-size:15px}
 .sp-was{font-size:12px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;text-decoration-thickness:1px}
 .sp-was em{font-style:normal;font-size:10px;margin-right:2px;letter-spacing:.04em}
 

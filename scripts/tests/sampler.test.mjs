@@ -148,7 +148,7 @@ test('前台：只收 gracesampler.com 的完整課程；特價時原價刪除�
   const list = samplerCourses(SAMPLE);
   assert.deepEqual(list.map((c) => c.id), [5310, 5821]);
   const h = samplerHTML(list);
-  assert.match(h, /<del class="sp-was en"><span class="sr-only">原價<\/span><em>NT\$<\/em>99,999<\/del><span class="p en"><span class="sr-only">特價<\/span><em>NT\$<\/em>31,688<\/span>/);
+  assert.match(h, /<span class="sp-pr"><span class="p en"><span class="sr-only">特價<\/span><em>NT\$<\/em>31,688<\/span><del class="sp-was en"><span class="sr-only">原價<\/span><em>NT\$<\/em>99,999<\/del><\/span>/);
   assert.match(h, /<img src="https:\/\/gracesampler\.com\/u\/c-768\.png" alt="" width="160" height="90" loading="lazy" decoding="async">/);
   assert.match(h, /data-ev="sampler\.course" data-ev-meta='\{"id":5310\}'/);
   assert.match(h, /<span class="p en"><em>NT\$<\/em>6,888<\/span>/);
