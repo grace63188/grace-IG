@@ -54,12 +54,19 @@ test('manifest 圖示：192／512 any、512 maskable，檔案存在且尺寸正�
   assert.deepEqual(pngSize(bin('assets/app/favicon-32.png')), [32, 32]);
   assert.deepEqual(pngSize(bin('assets/app/favicon-16.png')), [16, 16]);
   assert.deepEqual(pngSize(bin('assets/app/favicon-48.png')), [48, 48]);
-  /* 分頁圖示（G3 分頁版）：根目錄 favicon.ico 內含 16／32／48，另有 SVG；離線頁也指向同一組 */
+  /* 分頁圖示（書套抽卡）：根目錄 favicon.ico 內含 16／32／48，PNG 皆為圓角透明底；不附 SVG（立體材質無法以向量忠實呈現） */
   const ico = bin('favicon.ico');
   assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4)], [0, 1, 3]);
   assert.deepEqual([0, 1, 2].map((i) => ico[6 + 16 * i]), [16, 32, 48]);
-  assert.match(read('assets/app/favicon.svg'), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 64 64">/);
-  assert.match(read('offline.html'), /<link rel="icon" href="favicon\.ico\?v=/);
+  for (const s of [16, 32, 48]) assert.equal(bin(`assets/app/favicon-${s}.png`)[25], 6, `favicon-${s} RGBA`);
+  assert.ok(!existsSync(new URL('assets/app/favicon.svg', root)));
+  const ver = (read('sw.js').match(/const VERSION = '([^']+)'/) || [])[1];
+  const off = read('offline.html');
+  for (const t of [
+    `<link rel="icon" href="favicon.ico?v=${ver}" sizes="48x48">`,
+    `<link rel="icon" type="image/png" sizes="16x16" href="assets/app/favicon-16.png?v=${ver}">`,
+    `<link rel="apple-touch-icon" sizes="180x180" href="assets/app/apple-touch-icon.png?v=${ver}">`,
+  ]) assert.ok(off.includes(t), `offline.html: ${t}`);
 });
 
 test('head：manifest、apple-touch-icon 180、favicon、theme-color、主畫面 App 標籤（index.html 與 privacy.html）', () => {
@@ -70,7 +77,6 @@ test('head：manifest、apple-touch-icon 180、favicon、theme-color、主畫面
       '<link rel="manifest" href="manifest.webmanifest">',
       `<link rel="apple-touch-icon" sizes="180x180" href="assets/app/apple-touch-icon.png?v=${ver}">`,
       `<link rel="icon" href="favicon.ico?v=${ver}" sizes="48x48">`,
-      `<link rel="icon" type="image/svg+xml" sizes="any" href="assets/app/favicon.svg?v=${ver}">`,
       `<link rel="icon" type="image/png" sizes="48x48" href="assets/app/favicon-48.png?v=${ver}">`,
       `<link rel="icon" type="image/png" sizes="32x32" href="assets/app/favicon-32.png?v=${ver}">`,
       `<link rel="icon" type="image/png" sizes="16x16" href="assets/app/favicon-16.png?v=${ver}">`,
@@ -82,6 +88,7 @@ test('head：manifest、apple-touch-icon 180、favicon、theme-color、主畫面
       '<meta name="apple-mobile-web-app-title" content="校長IG中心">',
     ]) assert.ok(s.includes(t), `${f}: ${t}`);
     assert.doesNotMatch(s, /assets\/img\/(favicon-32|apple-touch-icon)\.png/, f);
+    assert.doesNotMatch(s, /favicon\.svg/, f);
   }
 });
 

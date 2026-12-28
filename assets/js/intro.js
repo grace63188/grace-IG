@@ -11,9 +11,9 @@
    v6（intro6.js，金鷹開場）：完整開場優先播 v6——待機時動態匯入並下載影片；按 Enter 時已就緒就播，
    還在下載最多等 2.5 秒（intro-wait），逾時、不支援（無 WebGL／H.264、慢速裝置、省流量）或起播失敗 → 播本檔的環繞開場
    v6 播放中 SKIP 一直可見，按 SKIP 或 Esc 以 200ms 交叉淡化露出首頁；減少動態維持只淡入淡出 */
-import { $, $$, reduced, setInert } from './core.js?v=20261228d';
-import { sfx, unlock, hushIntro, clock } from './sound.js?v=20261228d';
-import { track } from './track.js?v=20261228d';
+import { $, $$, reduced, setInert } from './core.js?v=20261228f';
+import { sfx, unlock, hushIntro, clock } from './sound.js?v=20261228f';
+import { track } from './track.js?v=20261228f';
 
 export const INTRO_KEY = 'grace.intro.seen';
 const OLD_KEY = 'grace.intro.v1';                            /* 舊版（每個工作階段一次）的紀錄，僅清除 */
@@ -339,7 +339,7 @@ function primeV6() {
   if (reduced() || !canAnimate()) return;
   if (v6 && v6.ok !== false) return;
   const me = { mod: null, ok: null, ready: null };
-  me.ready = import('./intro6.js?v=20261228d')
+  me.ready = import('./intro6.js?v=20261228f')
     .then((m) => { me.mod = m; return m.prepare(); })
     .then((ok) => { me.ok = !!ok; return me.ok; }, () => { me.ok = false; return false; });
   v6 = me;
