@@ -5,7 +5,7 @@ on:
   # TEMP（測試用，合併前移除）：只在 sampler-sync 分支改動本檔時以診斷模式執行
   push:
     branches: [sampler-sync]
-    paths: ['.github/workflows/sampler.yml']
+    paths: ['.github/workflows/sampler.yml', 'scripts/update_sampler.mjs']
   workflow_dispatch:
     inputs:
       diag:
@@ -41,10 +41,6 @@ jobs:
         env:
           DIAG: ${{ github.event_name == 'push' && '1' || inputs.diag || '0' }}
         run: node scripts/update_sampler.mjs
-
-      - name: TEMP probe
-        if: ${{ github.event_name == 'push' }}
-        run: node scripts/tmp/probe.mjs
 
       - name: 有變更才 commit 並 push
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.diag != '1' }}

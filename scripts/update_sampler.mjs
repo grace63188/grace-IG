@@ -3,9 +3,10 @@
 // 顯示規則（三項同時成立才顯示，其餘一律隱藏）：
 //   1. 課程分類為 G.R.A.C.E SAMPLER
 //   2. 課程公開（訪客看得到；私密內容不會出現在公開課程列表與 REST）
-//   3. 開放招生（課程卡沒有「Enrollment is now closed」／停止招生）
+//   3. 開放招生（課程卡沒有招生狀態標示：Tutor 的「Enrollment is now closed」或停止招生「目前不公開招生」）
 // 資料來源（全部是訪客身分可讀的公開資料，不需任何金鑰）：
-//   - 公開課程列表 /course/、/course/page/N/：分類、招生狀態、價格、商品編號、封面（判斷依據）
+//   - Tutor 公開課程列表 /courses/、/courses/page/N/：分類、招生狀態、價格、商品編號、封面（判斷依據）
+//     （/course/ 是另外用 Kadence 排版的頁面，不會反映停止招生，不採用）
 //   - /wp-json/wp/v2/courses（含分類 taxonomy）：課程編號、日期、名稱、網址、分類（交叉比對）
 //   - /wp-json/wc/store/v1/products：價格與商品圖片（WooCommerce 的庫存／可購買旗標不可靠，不採用）
 // 任一必要步驟失敗、或列表一張課程卡都解析不到時，以非零結束且不覆寫既有檔案。
@@ -53,22 +54,29 @@ const attr = (tag, name) => {
 };
 
 // ---------- 公開課程列表（HTML） ----------
-const CARD_START = /<(div|article|li)\b[^>]*class\s*=\s*["'][^"']*\b(tutor-course-card|tutor-course-list-item|type-courses)\b[^"']*["'][^>]*>/gi;
+export const LISTING = `${BASE}/courses/`;
+const CARD_START = /<div\b[^>]*class\s*=\s*["'][^"']*\btutor-course-card\b[^"']*["'][^>]*>/gi;
 const PAGER = /<(nav|div|ul)\b[^>]*class\s*=\s*["'][^"']*\b(tutor-pagination|pagination|page-numbers|nav-links)\b/i;
 
-/** 把列表頁切成一張張課程卡（不含分頁列之後的內容） */
+/** 把列表頁切成一張張 Tutor 課程卡（最後一張截到分頁列之前） */
 export function splitCards(html) {
-  const starts = [];
-  for (const m of String(html).matchAll(CARD_START)) {
-    /* 外層 tutor-course-list-item／type-courses 已包住內層 tutor-course-card 時，只取外層 */
-    if (starts.length && /tutor-course-card/.test(m[0]) && m.index - starts[starts.length - 1].i < 600 && starts[starts.length - 1].outer) continue;
-    starts.push({ i: m.index, outer: !/tutor-course-card/.test(m[0]) });
-  }
-  return starts.map((s, k) => {
-    let chunk = html.slice(s.i, k + 1 < starts.length ? starts[k + 1].i : html.length);
+  const starts = [...String(html).matchAll(CARD_START)].map((m) => m.index);
+  return starts.map((i, k) => {
+    let chunk = html.slice(i, k + 1 < starts.length ? starts[k + 1] : html.length);
     if (k + 1 === starts.length) { const p = chunk.search(PAGER); if (p > 0) chunk = chunk.slice(0, p); }
     return chunk;
   });
+}
+
+/** 課程卡的招生狀態：'open'，或 Tutor 標示的狀態（closed、paused…） */
+export function enrollmentOf(html) {
+  const m = String(html).match(/tutor-enrollment-status-(?!wrapper\b)([a-z-]+)/i);
+  if (m) return m[1].toLowerCase();
+  const plain = textOf(html);
+  if (/Enrollment\s+is\s+now\s+closed/i.test(plain)) return 'closed';
+  if (/目前不公開招生|停止招生|暫停招生/.test(plain)) return 'paused';
+  if (/報名已截止|招生已截止|Fully\s+booked|額滿/i.test(plain)) return 'closed';
+  return 'open';
 }
 
 /** 解析一張課程卡 */
@@ -85,10 +93,11 @@ export function parseCard(html) {
   let categories = [...html.matchAll(/<a\b[^>]*href\s*=\s*["'][^"']*\/course-category\/[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi)].map((m) => textOf(m[1])).filter(Boolean);
   const plain = textOf(html);
   if (!categories.length) {
-    const m = plain.match(/(?:^|\s)In\s+(.+?)(?=\s+(?:By|NT\$|\$|加入購物車|Enrollment|Add to cart|Enroll|Free|免費|\d+\s*(?:Lessons?|堂|hours?|小時))|$)/);
+    const m = plain.match(/(?:^|\s)(?:In|分類)\s+(.+?)(?=\s+(?:By|導師|NT\$|\$|加入購物車|Enrollment|目前不公開招生|Add to cart|Enroll|Free|免費|\d+\s*(?:Lessons?|堂|hours?|小時))|$)/);
     if (m) categories = m[1].split(/\s*,\s*/).map((s) => s.trim()).filter(Boolean);
   }
-  const closed = /Enrollment\s+is\s+now\s+closed|停止招生|報名已截止|招生已截止/i.test(plain);
+  const enrollment = enrollmentOf(html);
+  const closed = enrollment !== 'open';
   const cart = /加入購物車|add[_-]to[_-]cart|Add to cart/i.test(html);
 
   let productId = 0;
@@ -100,7 +109,7 @@ export function parseCard(html) {
 
   /* 價格：<del> 為原價、<ins> 為特價；沒有 del 時第一個金額即售價 */
   const amounts = (s) => [...String(s).matchAll(/([\d.,]+)/g)].map((m) => Number(m[1].replace(/,/g, ''))).filter((n) => Number.isFinite(n) && n > 0);
-  const priceBlock = (html.match(/<[^>]+class\s*=\s*["'][^"']*(tutor-course-price|price)[^"']*["'][^>]*>[\s\S]*?(?=<\/div>|<a\b)/i) || [''])[0];
+  const priceBlock = (html.match(/<[^>]+class\s*=\s*["'][^"']*\b(tutor-course-price|list-item-price|price)\b[^"']*["'][^>]*>[\s\S]*?(?=<\/div>|<a\b)/i) || [''])[0].replace(/<span[^>]*screen-reader-text[\s\S]*?<\/span>/gi, '');
   const del = priceBlock.match(/<del\b[\s\S]*?<\/del>/i), ins = priceBlock.match(/<ins\b[\s\S]*?<\/ins>/i);
   let price = null, regular = null;
   if (del && ins) { regular = amounts(textOf(del[0]))[0] ?? null; price = amounts(textOf(ins[0]))[0] ?? null; }
@@ -109,7 +118,7 @@ export function parseCard(html) {
   const imgTag = (html.match(/<img\b[^>]*>/i) || [''])[0];
   const image = imgTag ? pickSrcset(attr(imgTag, 'srcset'), IMAGE_WIDTH) || attr(imgTag, 'data-src') || attr(imgTag, 'src') : ((html.match(/background-image\s*:\s*url\(\s*['"]?([^'")]+)['"]?\s*\)/i) || [])[1] || '');
 
-  return { url, name, categories, closed, cart, productId, courseId, price, regular, image };
+  return { url, name, categories, enrollment, closed, cart, productId, courseId, price, regular, image };
 }
 
 /** srcset 中取寬度最接近且不小於 target 的一張；都比 target 小時取最大 */
@@ -158,19 +167,22 @@ async function fetchJsonPages(base, label, fetchImpl, log) {
   return all;
 }
 
-async function fetchListing(fetchImpl, log) {
-  const pages = [];
+/** 逐頁讀 /courses/、/courses/page/N/；頁面 404、沒有課程卡、或全是已讀過的課程時停止
+    加上時間參數避開 CDN 快取（Sampler 的 Cloudflare 快取約 10 分鐘），停止招生後立刻反映 */
+async function fetchListing(fetchImpl, log, now) {
+  const pages = [], seen = new Set(), cards = [];
+  const bust = `nc=${Math.floor(now.getTime() / 1000)}`;
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const url = page === 1 ? `${BASE}/course/` : `${BASE}/course/page/${page}/`;
+    const url = `${page === 1 ? LISTING : `${LISTING}page/${page}/`}?${bust}`;
     let html;
     try { html = await fetchText(url, { fetchImpl, label: `課程列表第 ${page} 頁` }); }
     catch (err) { if (page > 1 && /HTTP 404/.test(err.message)) break; throw err; }
-    const cards = splitCards(html);
-    if (!cards.length) { if (page === 1) pages.push({ page, html, cards }); break; }
-    pages.push({ page, html, cards });
-    if (!new RegExp(`/course/page/${page + 1}/`).test(html)) break;
+    const raw = splitCards(html);
+    const fresh = raw.map((c) => ({ ...parseCard(c), page, raw: c })).filter((c) => { const k = normUrl(c.url) || c.raw; if (seen.has(k)) return false; seen.add(k); return true; });
+    pages.push({ page, html, cards: raw });
+    if (!fresh.length) break;
+    cards.push(...fresh);
   }
-  const cards = pages.flatMap((p) => p.cards.map((c) => ({ ...parseCard(c), page: p.page, raw: c })));
   log(`課程列表：${pages.length} 頁、${cards.length} 張課程卡`);
   return { pages, cards };
 }
@@ -181,7 +193,7 @@ async function fetchListing(fetchImpl, log) {
  *   data＝寫入 data/sampler.json 的內容；rows＝每門課的判斷（診斷用）；probe＝結構樣本（診斷用）
  */
 export async function buildSamplerData({ fetchImpl = globalThis.fetch, now = new Date(), log = () => {} } = {}) {
-  const { pages, cards } = await fetchListing(fetchImpl, log);
+  const { pages, cards } = await fetchListing(fetchImpl, log, now);
   if (!cards.length) throw new Error('公開課程列表解析不到任何課程卡（版面可能改了），不覆寫既有資料');
 
   /* REST：失敗不致命，退回只用列表 */
@@ -225,8 +237,8 @@ export async function buildSamplerData({ fetchImpl = globalThis.fetch, now = new
     const open = !card.closed;
     const reasons = [];
     if (!isSampler) reasons.push('分類不是 G.R.A.C.E SAMPLER');
-    if (removed) reasons.push('同時在「下架」分類');
-    if (!open) reasons.push('停止招生');
+    if (isSampler && removed) reasons.push('同時在「下架」分類');
+    if (!open) reasons.push(card.enrollment === 'paused' ? '停止招生' : '招生已關閉');
     const info = prod ? productInfo(prod) : { price: card.price, regular: card.regular, on_sale: card.price != null && card.regular != null && card.price < card.regular, image: '' };
     const media = c && c._embedded && Array.isArray(c._embedded['wp:featuredmedia']) ? c._embedded['wp:featuredmedia'][0] : null;
     const image = info.image || pickMediaSize(media) || card.image || '';
@@ -235,7 +247,7 @@ export async function buildSamplerData({ fetchImpl = globalThis.fetch, now = new
 
     rows.push({
       id: c ? c.id : card.courseId || 0, name, categories, cardCategories: card.categories, restCategories: rest.names,
-      private: 'no (public listing)', enrollment: open ? 'open' : 'closed', cart: card.cart, shown, reasons,
+      private: 'no', enrollment: card.enrollment, cart: card.cart, shown, reasons,
       price: info.price, regular: info.regular, productId: prod ? prod.id : 0, page: card.page, date: c ? c.date_gmt || c.date : '',
     });
     if (shown) {
@@ -256,13 +268,13 @@ export async function buildSamplerData({ fetchImpl = globalThis.fetch, now = new
   for (const c of courses) {
     if (seenCourse.has(c.id)) continue;
     const rest = courseCats(c);
-    rows.push({ id: c.id, name: textOf(c.title && c.title.rendered), categories: rest.names, cardCategories: [], restCategories: rest.names, private: 'no (REST only, not on listing)', enrollment: 'unknown', cart: false, shown: false, reasons: ['不在公開課程列表，無法確認招生狀態'], price: null, regular: null, productId: 0, page: 0, date: c.date_gmt || c.date || '' });
+    rows.push({ id: c.id, name: textOf(c.title && c.title.rendered), categories: rest.names, cardCategories: [], restCategories: rest.names, private: 'no (REST only, not on /courses/)', enrollment: 'unknown', cart: false, shown: false, reasons: ['不在公開課程列表，無法確認招生狀態'], price: null, regular: null, productId: 0, page: 0, date: c.date_gmt || c.date || '' });
   }
   /* 有商品、但找不到公開課程頁：私密課程或非課程商品，一律隱藏 */
   for (const p of products) {
     if (usedProducts.has(p.id)) continue;
     const info = productInfo(p);
-    rows.push({ id: 0, name: textOf(p.name), categories: (p.categories || []).map((x) => decodeHtml(x.name)), cardCategories: [], restCategories: [], private: 'yes or not a course (product only, no public course page)', enrollment: 'n/a', cart: false, shown: false, reasons: ['只有商品、沒有公開課程頁'], price: info.price, regular: info.regular, productId: p.id, page: 0, date: '' });
+    rows.push({ id: 0, name: textOf(p.name), categories: (p.categories || []).map((x) => decodeHtml(x.name)), cardCategories: [], restCategories: [], private: 'not public (product only)', enrollment: 'n/a', cart: false, shown: false, reasons: ['只有商品、沒有公開課程頁'], price: info.price, regular: info.regular, productId: p.id, page: 0, date: '' });
   }
 
   /* 新到舊：有發布日期時依日期，否則依列表順序（列表預設新到舊） */
@@ -272,7 +284,7 @@ export async function buildSamplerData({ fetchImpl = globalThis.fetch, now = new
   const probe = {
     pages: pages.map((p) => ({ page: p.page, cards: p.cards.length, bytes: p.html.length })),
     cardSample: cards[0] ? cards[0].raw.replace(/\s+/g, ' ').slice(0, 2500) : pages[0] ? pages[0].html.replace(/\s+/g, ' ').slice(0, 2500) : '',
-    closedSample: (cards.find((x) => x.closed) || {}).raw ? cards.find((x) => x.closed).raw.replace(/\s+/g, ' ').slice(0, 2500) : '',
+    enrollmentStates: cards.map((x) => x.enrollment),
     courseKeys: courses[0] ? Object.keys(courses[0]).sort() : [],
     courseMeta: courses[0] && courses[0].meta ? courses[0].meta : null,
     taxonomyExposed: courses.length ? courses.every((c) => Array.isArray(c['course-category'])) : false,
