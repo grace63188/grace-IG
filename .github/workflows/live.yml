@@ -5,8 +5,6 @@ on:
     # 每月 26 日 UTC 15:00 = 台北 23:00；載入所有尚未結束的 IG直播（安全上限 12 個月）
     # GitHub 排程可能延遲數分鐘至數十分鐘
     - cron: '0 15 26 * *'
-    # 每日保底：UTC 16:10 = 台北 00:10；台北日期一過就把已過的場次從 data/live.json 移除（資料沒變不 commit）
-    - cron: '10 16 * * *'
   workflow_dispatch:
     inputs:
       diag:

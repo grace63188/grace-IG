@@ -1,5 +1,5 @@
 // 直播日期規則：IG直播一過（台北日期過完），日期就不出現在網站任何地方
-// 畫面在每次重畫時以台北「今天」過濾 live.json，不依賴 live.json 何時更新；另有每日排程保底清理 live.json
+// 畫面在每次重畫時以台北「今天」過濾 live.json，不依賴 live.json 何時更新
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -98,10 +98,10 @@ test('Service Worker 不快取 data/ 與頁面，舊畫面不會繞過日期過�
   assert.match(read('assets/js/core.js'), /cache: 'no-cache'/);
 });
 
-test('每日保底排程：台北 00:10 執行，資料沒變不 commit；每月 26 日排程保留', () => {
+test('排程：只保留每月 26 日台北 23:00 一次，資料沒變不 commit，可手動執行', () => {
   const yml = read('.github/workflows/live.yml');
   const crons = [...yml.matchAll(/cron:\s*'([^']+)'/g)].map((m) => m[1].trim());
-  assert.deepEqual(crons, ['0 15 26 * *', '10 16 * * *']);
+  assert.deepEqual(crons, ['0 15 26 * *']);
   assert.match(yml, /git status --porcelain -- data\/live\.json/);
   assert.match(yml, /^\s*workflow_dispatch:/m);
 });
