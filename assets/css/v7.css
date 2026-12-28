@@ -404,6 +404,21 @@
   border:1.5px solid rgba(226,203,154,.95);box-shadow:0 0 14px 2px rgba(226,203,154,.5),inset 0 0 10px rgba(255,255,255,.7)}
 .qcd-skip{margin-top:30px;font-size:12.5px;letter-spacing:.12em;color:var(--mute)}
 .qcd-ready{font-size:24px;font-weight:500;letter-spacing:.3em;padding-left:.3em;color:var(--ink)}
+/* 測驗進場 v4（quizfx.js）：影片疊層。.qfx-stage＝霧面底（活的，同 .qcd-bg）＋畫布，電腦版以 clip-path 自測驗卡展開；
+   整層是一顆「略過」按鈕，SKIP 字樣全程可見（落地前淡出）；.qfx-vid 只供解碼，不顯示 */
+.qfx{position:fixed;inset:0;z-index:10}
+.qfx-stage{position:absolute;inset:0;display:block}
+.qfx-bg{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 78% at 50% 46%,#F0F0EE 0%,#E7E7E5 44%,#DADAD7 100%);background-color:var(--clay)}
+.qfx.desk .qfx-bg{opacity:1}
+.qfx.desk .qfx-stage{opacity:0}
+.qfx-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.qfx-vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.qfx-hit{position:absolute;inset:0;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.qfx-hit:focus{outline:none}
+.qfx-skip{position:absolute;top:max(6px, env(safe-area-inset-top, 0px));right:max(14px, env(safe-area-inset-right, 0px));min-width:54px;height:44px;display:grid;place-items:center;opacity:0;
+  font-family:var(--geo);font-size:11px;font-weight:500;letter-spacing:.24em;text-indent:.24em;color:rgba(61,54,46,.85)}
+.qfx-skip::before{content:"";position:absolute;left:0;right:0;top:50%;height:28px;margin-top:-14px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(77,66,51,.3)}
+.qfx-hit:focus-visible .qfx-skip::before{box-shadow:inset 0 0 0 2px var(--ink-2)}
 @media (max-height:560px){
   .qcd-kind{margin-bottom:14px}
   .qcd-skip{margin-top:14px}

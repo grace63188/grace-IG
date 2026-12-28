@@ -6,6 +6,8 @@
    - 入口：撕票 →（未登入先在儀式卡登入，gate.js）→ 開始前準備頁（入場券＋作答提醒＋「開始」）→ 3-2-1 倒數 → 第一題（未完成者接續，按鈕為「繼續」）
    - 準備頁測驗切換：最上方兩段式選擇（能力健檢｜職涯定位，role=radiogroup、方向鍵切換）；按下即更新、換票過場 460ms 可中途接續，
      狀態列「已換成 ○○」（role=status 公告一次）；徽記與章色見 marks.js；事件 quiz.switch（v＝切換後）；規格見 mockup_v15/switch/motion.md
+   - 進場 v4（quizfx.js）：測驗卡出現或滑過時才動態匯入並下載影片；按「開始」時已就緒就播（金鷹、Logo 開口、光之空間、落在第 1 題），
+     整層可點略過、SKIP 全程可見、Esc 關閉；未就緒、慢速裝置、減少動態、影片無法播放或一開始就卡住時，改用下面的 3-2-1 倒數
    - 倒數：開始鈕化成錶面、金弧掃描、收束鐘聲，總長 3160ms；點畫面／Enter／空白鍵略過，Esc 關閉；減少動態改為「準備好了」0.6s 淡入淡出
      畫面（Web Animations＋rAF）與聲音（sound.js cd*）都以按下那一刻為基準一次排程，聲音取同一個音訊時鐘讀數，不逐一漂移
    - 結果頁：LINE 登入者在頁尾附「加入學院官方 LINE」次鍵
@@ -15,16 +17,16 @@
      能力健檢＝七軸金線長成雷達、落定後以 FLIP 平移成結果頁的雷達；職涯定位＝六枚角色印記繞錶圈轉動、收攏、金印落定、結果頁分段浮上
      點畫面／Enter／空白鍵略過（前 220ms 不受理）；Esc 照常關閉測驗；減少動態改為「結果出爐」0.6s 淡入淡出；規格見 mockup_v13/reveal/motion.md
    - 音效：選答案＝珍珠落座、翻題＝紙頁翻動、揭曉＝rv* 子音軌（同一個音訊時鐘讀數一次排程）；事件：每題作答進度、完成與結果、quiz.reveal／quiz.reveal_skip（view） */
-import { $, $$, reduced, setInert, esc } from './core.js?v=20261227a';
-import { sfx, clock, hushCd, hushRv, buzzOf, vibrate, RV_HZ, RV_SPIN_HZ, RV_LAND_HZ } from './sound.js?v=20261227a';
-import { track } from './track.js?v=20261227a';
-import { submitResult, onResults, session, onResultState, resultState, retryResults } from './auth.js?v=20261227a';
+import { $, $$, reduced, setInert, esc } from './core.js?v=20261228a';
+import { sfx, clock, hushCd, hushRv, buzzOf, vibrate, RV_HZ, RV_SPIN_HZ, RV_LAND_HZ } from './sound.js?v=20261228a';
+import { track } from './track.js?v=20261228a';
+import { submitResult, onResults, session, onResultState, resultState, retryResults } from './auth.js?v=20261228a';
 import {
   ABILITIES, ABILITY_QUESTIONS, ABILITY_TEXT, scoreAbility,
   ROLES, ROLE_CODE, ROLE_TEXT, CAREER_QUESTIONS, scoreCareer,
-} from './quizdata.js?v=20261227a';
-import { NX, OA_URL, bridge, shareUrl } from './nextstep.js?v=20261227a';
-import { mark, SUB } from './marks.js?v=20261227a';
+} from './quizdata.js?v=20261228a';
+import { NX, OA_URL, bridge, shareUrl } from './nextstep.js?v=20261228a';
+import { mark, SUB } from './marks.js?v=20261228a';
 
 export { OA_URL };
 export const STORE_KEY = 'grace.quiz.v1';
@@ -451,6 +453,7 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
     idx = -1; setProgress(-1);
     turn(readyHtml(), dir, (el) => setTimeout(() => { const b = el.querySelector('.start'); if (b) b.focus({ preventScroll: true }); }, 30));
     track('quiz.ready', 'view', { kind, via });
+    fxWarm(kind);
   }
   const focusOpt = () => { const t = stage.querySelector('.qpage:not(.out) .opt[tabindex="0"]'); if (t) t.focus({ preventScroll: true }); };
   function showQ(i, dir = 1, { focus = true } = {}) {
@@ -483,8 +486,70 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
       <span class="sr-only" role="status"></span>`;
   }
 
-  /** 按下「開始」：一次排程整段倒數（畫面與聲音同一基準），結束時第 1 題自右滑入 */
-  function begin(btn) {
+  /* ---------- 進場 v4（影片疊層，quizfx.js）：測驗卡出現或滑過時才載入 ---------- */
+  let fxMod = null, fxLoad = null, fxBad = false;   /* fxBad：這次瀏覽曾經卡住或太慢，之後一律用倒數 */
+  function fxPre() {
+    if (!fxLoad && motionOK()) fxLoad = import('./quizfx.js?v=20261228a').then((m) => { fxMod = m; return m; }).catch(() => null);
+  }
+  function fxWarm(k) {
+    if (!k || !motionOK()) return;
+    fxPre();
+    fxLoad.then((m) => { if (m) m.prepare(k, box); }).catch(() => {});
+  }
+  /** 以影片進場；無法開始時回傳 false（改用倒數） */
+  function beginFx(c, btn, ready) {
+    let fx = null;
+    try {
+      fx = fxMod.play({
+        box, shell, quiz: kind,
+        onSwap: () => {                                     /* 在不透明的畫面底下換上第 1 題（不播滑入） */
+          c.q1 = true;
+          showQ(c.first, 1, { focus: false });
+          $$('.qpage.out', stage).forEach((x) => x.remove());   /* 準備頁立刻移除：卡片高度即第 1 題的高度 */
+          const el = stage.querySelector('.qpage:not(.out)');
+          if (el) { el.style.transition = 'none'; c.page = el; }
+          return el;
+        },
+        onEnd: (why) => fxEnd(c, btn, why),
+      });
+    } catch (e) { fx = null; }
+    if (!fx) return false;
+    c.fx = fx; c.el = fx.el; c.hit = fx.hit;
+    c.hit.addEventListener('click', () => cdSkip());
+    c.hit.addEventListener('keydown', (e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
+    setInert(shell, true);
+    c.hit.focus({ preventScroll: true });
+    const status = c.el.querySelector('[role="status"]');
+    later(c, 60, () => { status.textContent = `${QUIZ[kind].title}，即將開始第 ${c.first + 1} 題`; });
+    ready.classList.add('is-press');
+    /* 準備頁內容 150–300 退場、開始鈕交棒給畫面中的錶面（同倒數） */
+    $$('.qs, .pass, .qr-note, .qs-status', ready).forEach((x) => anim(c, x,
+      [{ opacity: 1, filter: 'blur(0px)', transform: 'translateY(0px)' }, { opacity: 0, filter: 'blur(4px)', transform: 'translateY(-12px)' }],
+      { delay: CD_TL.press, duration: 150, easing: EASE_IN, fill: 'forwards' }));
+    const sock = ready.querySelector('.socket');
+    later(c, CD_TL.press, () => { if (sock) sock.classList.add('handoff'); });
+    return true;
+  }
+  /** 影片進場結束：播完＝進第 1 題；一開始就失敗（還沒換頁、1.2 秒內）＝改播倒數；中途失敗＝直接進第 1 題 */
+  function fxEnd(c, btn, why) {
+    if (cd !== c) return;
+    if (why !== 'end' && why !== 'resize') fxBad = true;
+    if (why !== 'end' && !c.q1 && performance.now() - c.t0 < 1200 && document.contains(btn)) {
+      cd = null;
+      c.timers.forEach(clearTimeout); c.anims.forEach((a) => a.cancel());
+      const ready = btn.closest('.q-ready'), sock = ready && ready.querySelector('.socket');
+      if (ready) ready.classList.remove('is-press');
+      if (sock) sock.classList.remove('handoff');
+      setInert(shell, false);
+      begin(btn, true);
+      return;
+    }
+    if (!c.q1) { c.q1 = true; showQ(c.first, 1, { focus: false }); }
+    cdEnd(c);
+  }
+
+  /** 按下「開始」：影片進場已就緒就播；否則一次排程整段倒數（畫面與聲音同一基準），結束時第 1 題自右滑入 */
+  function begin(btn, noFx = false) {
     if (cd || idx >= 0 || !kind) return;
     if (!S()) state[kind] = { answers: new Array(QUIZ[kind].qs.length).fill(null) };
     const first = firstOpen();
@@ -496,7 +561,8 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
     const at = (name, ms, arg) => sfx(name, { at: a0 != null ? a0 + ms / 1000 : null, delay: ms / 1000, arg });
     const L = CD_TL;
     /* 聲音：按下的輕叩立即發聲（回饋不等排程）；倒數各聲在取得時鐘後立刻以 a0 一次排好，之後的 DOM 工作再久也不會漂移 */
-    sfx('key');
+    if (!noFx) sfx('key');
+    if (!rm && !noFx && !fxBad && fxMod && fxMod.isReady(kind, box) && beginFx(c, btn, ready)) return;
     if (rm) at('cdReady', CD_RM.chime);
     else { at('cdSlide', L.press); L.beats.forEach((t, i) => at('cdTick', t, { i })); at('cdResolve', L.resolve); at('cdWhoosh', L.q1); }
 
@@ -601,6 +667,7 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
     cd = null;
     c.timers.forEach(clearTimeout); cancelAnimationFrame(c.raf);
     c.el.remove();
+    if (c.page) { c.page.style.transition = ''; if (!c.page.getAttribute('style')) c.page.removeAttribute('style'); }
     setInert(shell, false);
     focusOpt();
   }
@@ -615,6 +682,11 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
     cancelAnimationFrame(c.raf);
     hushCd();
     track('quiz.skip', 'view', { kind });
+    if (c.fx) {                                           /* 影片進場：第 1 題先就位，疊層 150ms 淡出 */
+      if (!c.q1) { c.q1 = true; showQ(c.first, 1, { focus: false }); }
+      c.fx.leave(() => cdEnd(c));
+      return;
+    }
     c.el.style.pointerEvents = 'none';
     if (typeof c.el.animate === 'function') c.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CD_TL.skipOut, easing: EASE_IN, fill: 'forwards' });
     if (!c.q1) { c.q1 = true; sfx('cdWhoosh'); showQ(c.first, 1, { focus: false }); }
@@ -627,7 +699,9 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
     cd = null;
     c.timers.forEach(clearTimeout); cancelAnimationFrame(c.raf);
     hushCd();
+    if (c.fx) c.fx.stop();
     c.el.remove();
+    if (c.page) { c.page.style.transition = ''; if (!c.page.getAttribute('style')) c.page.removeAttribute('style'); }
     setInert(shell, false);
   }
   function finish() {
@@ -1046,6 +1120,7 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
     kind = to;
     title.textContent = QUIZ[to].title;
     box.dataset.kind = to;
+    fxWarm(to);
     ready.dataset.k = to;
     const qs = ready.querySelector('.qs');
     qs.dataset.on = to;
@@ -1211,6 +1286,8 @@ export function initQuiz({ onOpen, onSwitch } = {}) {
   closeBtn.addEventListener('click', close);
 
   $$('[data-quiz]').forEach((b) => b.addEventListener('click', () => open(b.dataset.quiz, b)));
+  /* 進場影片：滑過／聚焦／按住測驗票時就開始下載該測驗的影片（準備頁出現時也會；不在頁面載入時下載） */
+  $$('[data-quiz]').forEach((b) => ['pointerenter', 'focus', 'touchstart'].forEach((ev) => b.addEventListener(ev, () => fxWarm(b.dataset.quiz), { passive: true })));
   paintLast();
   return { open, close, answer, next, prev, skip: cdSkip, skipReveal: rvSkip, state: () => ({ kind, idx, cd: !!cd, rv: !!rv }) };
 }
