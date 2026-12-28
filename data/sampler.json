@@ -1,0 +1,23 @@
+{
+  "updated": "2026-12-28T15:17:09+08:00",
+  "courses": [
+    {
+      "id": 5310,
+      "name": "學習高級套組：《從執行者到佈局者》",
+      "url": "https://gracesampler.com/courses/%e5%ad%b8%e7%bf%92%e9%ab%98%e7%b4%9a%e5%a5%97%e7%b5%84%e5%be%9e%e5%9f%b7%e8%a1%8c%e8%80%85%e5%88%b0%e4%bd%88%e5%b1%80%e8%80%85/",
+      "price": 31688,
+      "regular_price": 99999,
+      "on_sale": true,
+      "image": "https://gracesampler.com/wp-content/uploads/2026/01/2025.12.23-课程封面-768x432.png"
+    },
+    {
+      "id": 5821,
+      "name": "《決策底層邏輯：從破解逃避慣性到知行合一的判斷框架》",
+      "url": "https://gracesampler.com/courses/%e6%b1%ba%e7%ad%96%e5%ba%95%e5%b1%a4%e9%82%8f%e8%bc%af%e5%be%9e%e7%a0%b4%e8%a7%a3%e9%80%83%e9%81%bf%e6%85%a3%e6%80%a7%e5%88%b0%e7%9f%a5%e8%a1%8c%e5%90%88%e4%b8%80%e7%9a%84%e5%88%a4%e6%96%b7%e6%a1%86/",
+      "price": 6888,
+      "regular_price": 6888,
+      "on_sale": false,
+      "image": "https://gracesampler.com/wp-content/uploads/2026/02/2026.02.10-课程封面-決策底層邏輯：從破解逃避到知行合一_画板-1-768x432.jpg"
+    }
+  ]
+}
