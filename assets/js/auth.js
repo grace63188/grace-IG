@@ -5,15 +5,15 @@
    - 自動登入：載入時有 vt → op visitor.me 續期；EXPIRED／UNAUTHORIZED 清除，視為未登入
    - 保存：localStorage gh.vt、gh.person（try/catch）；示範模式以模擬帳號完成，不連線
    - App 內建瀏覽器（Instagram、Threads、Facebook、LINE 等 WebView）：不在此登入，先換到真正的瀏覽器。
-     外部開啟（帶 ?go=login，重新開啟時直接到登入卡）：LINE 內建 openExternalBrowser=1、Android intent:// 交給 Chrome，
-     iOS 只能靠 App 右上角選單（x-safari-https:// 實機不一定被放行，已移除）；顯示說明時以 markLoginUrl 把目前網址改成登入網址，選單開啟的網址即直接到登入卡
+     外部開啟（帶深層連結 ?quiz=ability｜career，重新開啟時略過開場、直接到該測驗）：LINE 內建 openExternalBrowser=1、Android intent:// 交給 Chrome，
+     iOS 只能靠 App 右上角選單（x-safari-https:// 實機不一定被放行，已移除）；顯示說明時以 markLoginUrl 把目前網址改成深層連結，選單開啟的網址即直接到該測驗
      撕票當下（同一個點擊）Android 的 IG／FB／Threads 與 LINE 內建先自動跳轉（autoJumpMode／autoJumpUrl，xj=1 防迴圈）
    - LINE 返回時先確認為正式模式（非示範）才清除 state 與網址參數；state 遺失或逾時（多半是換了瀏覽器）回 error 'state'
    - LINE 返回的換 token（auth.line）實測要 3–10 秒（Apps Script 冷啟動）：pendingLine() 先同步讀出所選測驗種類，
      讓 gate 立刻顯示「登入中」的儀式卡，不讓訪客對著首頁等；auth.line／auth.google 逾時放寬到 25 秒 */
-import { config } from './config.js?v=20261228a';
-import { post, beacon } from './api.js?v=20261228a';
-import { devInfo, setTokenSource, inAppOf } from './track.js?v=20261228a';
+import { config } from './config.js?v=20261228b';
+import { post, beacon } from './api.js?v=20261228b';
+import { devInfo, setTokenSource, inAppOf } from './track.js?v=20261228b';
 
 export const VT_KEY = 'gh.vt';
 export const PERSON_KEY = 'gh.person';
@@ -92,22 +92,38 @@ export function externalMode() {
   if (platform() === 'android') return 'intent';
   return '';
 }
-/** 換到外部瀏覽器後要開的網址：保留目前路徑與參數，加 go=login（重新開啟時直接到登入卡；k＝測驗種類） */
-export function loginUrl(kind = 'ability') {
+/* ---------- 深層連結（App 內建瀏覽器 → 手機瀏覽器時帶著去處） ----------
+   ?quiz=ability｜career：開到該測驗（已登入＝開始前準備頁，未登入＝該測驗的登入卡，登入後進準備頁）
+   ?open=app：開到「加入主畫面」面板；舊連結 ?go=login（&k=career）照常可用
+   App 內說明顯示期間，目前網址即為深層連結（history.replaceState），並以同頁錨點 #quiz=…／#open=app 走一次頁內導覽，
+   讓只讀取「最後一次導覽網址」的 App 選單也帶到參數；開到瀏覽器後讀取即清除（takeDeepLink） */
+const JUMP = 'xj';
+const DL_DROP = ['go', 'k', 'quiz', 'open', 'openExternalBrowser', JUMP, 'auth', 'code', 'state', 'error', 'error_description', 'friendship_status_changed'];
+const DL_HASH = /^#(quiz|open)=/;
+const KIND = (k) => (k === 'career' ? 'career' : 'ability');
+function deepUrl(set) {
   const u = new URL(pageUrl());
-  ['go', 'k', 'openExternalBrowser', JUMP, 'auth', 'code', 'state', 'error', 'error_description', 'friendship_status_changed'].forEach((k) => u.searchParams.delete(k));
-  u.searchParams.set('go', 'login');
-  if (kind === 'career') u.searchParams.set('k', 'career');
+  DL_DROP.forEach((k) => u.searchParams.delete(k));
+  Object.keys(set).forEach((k) => u.searchParams.set(k, set[k]));
   return u.toString();
 }
-/** 顯示 App 內開啟說明時：目前網址改成登入網址（App 選單「在外部瀏覽器開啟」帶走的就是它），回傳還原函式 */
-export function markLoginUrl(kind = 'ability') {
+/** 換到外部瀏覽器後要開的網址：保留目前路徑與參數，加 quiz=測驗種類（開到該測驗） */
+export const loginUrl = (kind = 'ability') => deepUrl({ quiz: KIND(kind) });
+/** 加入主畫面用：保留目前路徑與參數，加 open=app（開到加入主畫面面板） */
+export const appUrl = () => deepUrl({ open: 'app' });
+/** 目前網址改成深層連結（App 選單「在外部瀏覽器開啟」「複製連結」帶走的就是它），回傳還原函式 */
+function markUrl(target, tag) {
   try {
-    const was = location.pathname + location.search + location.hash, u = new URL(loginUrl(kind));
-    history.replaceState(history.state, '', u.pathname + u.search + location.hash);
+    const was = location.pathname + location.search + location.hash, u = new URL(target);
+    history.replaceState(history.state, '', u.pathname + u.search + (DL_HASH.test(location.hash) ? '' : location.hash));
+    if (tag && typeof location.replace === 'function') location.replace('#' + tag);   /* 頁內導覽，不重新載入 */
     return () => { try { history.replaceState(history.state, '', was); } catch (e) { /* 忽略 */ } };
   } catch (e) { return () => {}; }
 }
+/** 顯示測驗的 App 內開啟說明時：目前網址改成該測驗的深層連結，回傳還原函式 */
+export const markLoginUrl = (kind = 'ability') => markUrl(loginUrl(kind), 'quiz=' + KIND(kind));
+/** 顯示加入主畫面的 App 內開啟說明時：目前網址改成 open=app，回傳還原函式 */
+export const markAppUrl = () => markUrl(appUrl(), 'open=app');
 /** 對應方式的外部開啟網址 */
 export function externalUrl(mode = externalMode(), kind = 'ability') {
   const url = loginUrl(kind), u = new URL(url);
@@ -115,20 +131,17 @@ export function externalUrl(mode = externalMode(), kind = 'ability') {
   if (mode === 'intent') return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
   return '';
 }
-/** 加入主畫面用：以外部瀏覽器開啟本頁（不帶登入參數與錨點，開到首頁）；mode 同 externalMode，'' 時回 '' */
+/** 加入主畫面用：以外部瀏覽器開到加入主畫面面板（open=app）；mode 同 externalMode，'' 時回 '' */
 export function browserUrl(mode = externalMode()) {
-  const u = new URL(pageUrl());
-  ['go', 'k', 'openExternalBrowser', 'xj', 'auth', 'code', 'state', 'error', 'error_description', 'friendship_status_changed'].forEach((k) => u.searchParams.delete(k));
-  u.hash = '';
+  const url = appUrl(), u = new URL(url);
   if (mode === 'line') { u.searchParams.set('openExternalBrowser', '1'); return u.toString(); }
-  if (mode === 'intent') return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.toString())};end`;
+  if (mode === 'intent') return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
   return '';
 }
 /* ---------- 撕票當下自動換到手機瀏覽器 ----------
    Android 的 IG／Facebook／Threads → intent:// 交給 Chrome；LINE 內建（iOS、Android）→ openExternalBrowser=1。
-   目標網址為登入網址（go=login）再加 xj=1：從自動跳轉開到的頁面帶 xj=1，即使仍在 App 內建瀏覽器也不再自動跳（避免迴圈）。
+   目標網址為深層連結（quiz=）再加 xj=1：從自動跳轉開到的頁面帶 xj=1，即使仍在 App 內建瀏覽器也不再自動跳（避免迴圈）。
    intent:// 的 # 之後是 Intent 參數，頁面錨點只能放在 browser_fallback_url（沒有 Chrome 時使用）與 LINE 網址 */
-const JUMP = 'xj';
 /** 網址參數帶 xj=1（剛從自動跳轉開到這頁） */
 export const arrivedByJump = (search = '') => { try { return new URLSearchParams(search).get(JUMP) === '1'; } catch (e) { return false; } };
 const ARRIVED = arrivedByJump(typeof location !== 'undefined' ? location.search : '');
@@ -145,9 +158,9 @@ export function autoJumpMode() {
   if (typeof window.__pvIG === 'boolean') return '';
   try { return autoJumpModeOf(navigator.userAgent || '', { jumped: ARRIVED }); } catch (e) { return ''; }
 }
-/** 自動跳轉網址：登入網址（保留路徑、參數，加 go=login）＋ xj=1，並保留目前錨點 */
+/** 自動跳轉網址：深層連結（保留路徑、參數，加 quiz=）＋ xj=1，並保留目前錨點 */
 export function autoJumpUrl(mode, kind = 'ability') {
-  const u = new URL(loginUrl(kind)), hash = location.hash || '';
+  const u = new URL(loginUrl(kind)), hash = DL_HASH.test(location.hash) ? '' : location.hash || '';
   u.searchParams.set(JUMP, '1');
   if (mode === 'line') { u.searchParams.set('openExternalBrowser', '1'); return u.toString() + hash; }
   if (mode === 'intent') return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.toString() + hash)};end`;
@@ -159,18 +172,24 @@ export function openInBrowser(mode = externalMode(), kind = 'ability') {
   if (href) location.href = href;
   return { mode: href ? mode : '', os: platform() };
 }
-/** 載入時：網址帶 go=login → 回 { kind } 並清掉 go、k、openExternalBrowser、xj；否則 null */
-export function takeGoLogin() {
+/** 載入時讀取深層連結：?quiz=ability｜career（或舊的 ?go=login&k=）→ { kind, via, jumped }；?open=app → { open: 'app', via, jumped }；
+    讀取後清掉 quiz、open、go、k、openExternalBrowser、xj 與 #quiz=…／#open=app（重新整理、上一頁不再觸發）；沒有回 null */
+export function takeDeepLink() {
   let q;
   try { q = new URLSearchParams(location.search); } catch (e) { return null; }
-  if (q.get('go') !== 'login') return null;
-  const kind = q.get('k') === 'career' ? 'career' : 'ability';
+  const quiz = q.get('quiz');
+  let r = null;
+  if (quiz === 'ability' || quiz === 'career') r = { kind: quiz, via: 'quiz' };
+  else if (q.get('go') === 'login') r = { kind: KIND(q.get('k')), via: 'go' };
+  else if (q.get('open') === 'app') r = { open: 'app', via: 'open' };
+  if (!r) return null;
+  r.jumped = q.get(JUMP) === '1';
   try {
-    ['go', 'k', 'openExternalBrowser', JUMP].forEach((k) => q.delete(k));
-    const qs = q.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    ['go', 'k', 'quiz', 'open', 'openExternalBrowser', JUMP].forEach((k) => q.delete(k));
+    const qs = q.toString(), h = DL_HASH.test(location.hash) ? '' : location.hash;
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + h);
   } catch (e) { /* 忽略 */ }
-  return { kind };
+  return r;
 }
 
 /* ---------- 登入 ---------- */

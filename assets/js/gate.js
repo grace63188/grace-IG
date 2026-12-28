@@ -4,7 +4,7 @@
        IG、Threads、Facebook（iOS）：只有右上角選單說明（大插圖＋指向右上角的箭頭，香檳金輕脈動）
        Android：「用 Chrome 開啟」（intent://，附 browser_fallback_url）＋同一則選單說明
        LINE 內建：「用瀏覽器開啟」（openExternalBrowser=1）單一按鈕；按下後約 1.5 秒頁面仍在前景 → 顯示選單說明
-       說明顯示期間目前網址改為 ?go=login（見 auth.markLoginUrl），由 App 選單開到瀏覽器時略過開場、直接到登入卡；卡片收起時還原
+       說明顯示期間目前網址改為深層連結 ?quiz=ability｜career（見 auth.markLoginUrl），由 App 選單或開啟鈕開到瀏覽器時略過開場、直接到該測驗；卡片收起時還原
    - 登入成功（Google 當下、LINE 授權返回）：收起儀式卡，進入測驗的開始前準備頁（入場券＋「開始」→ 3-2-1 倒數 → 第 1 題，見 quiz.js）
    - LINE 授權返回：資料中心換 token 要 3–10 秒，期間先以 hold(kind) 顯示「LINE 登入中」的儀式卡（鈕停用）；
      訪客此時撕票只會重畫同一張登入中卡（不會回到可再按一次登入的卡），完成即收起、進所選測驗的準備頁
@@ -13,11 +13,11 @@
      才顯示原本的 App 內建瀏覽器卡片（手動鈕不變）；本頁跳轉失敗過一次或網址帶 xj=1（剛跳轉過來）即不再自動跳。iPhone 的 IG／FB／Threads 不跳
    - 已登入回訪：撕票後直接進準備頁
    - 「加入學院官方 LINE」移到測驗結果頁（LINE 登入者，見 quiz.js）；切換帳號在頂部頭像 chip 選單 */
-import { $, $$, esc } from './core.js?v=20261228a';
-import { session, login, logout, onAuth, initial, isInApp, inAppName, platform, externalMode, externalUrl, openInBrowser, markLoginUrl, autoJumpMode, autoJumpUrl } from './auth.js?v=20261228a';
-import { sfx, isMuted, setMuted, onMute } from './sound.js?v=20261228a';
-import { track } from './track.js?v=20261228a';
-import { OA_URL } from './quiz.js?v=20261228a';
+import { $, $$, esc } from './core.js?v=20261228b';
+import { session, login, logout, onAuth, initial, isInApp, inAppName, platform, externalMode, externalUrl, openInBrowser, markLoginUrl, autoJumpMode, autoJumpUrl } from './auth.js?v=20261228b';
+import { sfx, isMuted, setMuted, onMute } from './sound.js?v=20261228b';
+import { track } from './track.js?v=20261228b';
+import { OA_URL } from './quiz.js?v=20261228b';
 
 export const RITE_MAIN = '接下來所有作答都沒有標準答案，請誠實作答！';
 export const RITE_SUB = '選最像平常的妳就好';
@@ -102,7 +102,7 @@ export function initGate({ openSheet, closeSheet, startQuiz }) {
       .replace('data-provider="google"', 'data-provider="google" disabled')
       .replace('class="auth-msg"', 'class="auth-msg is-wait"');
   }
-  /* App 內建瀏覽器卡片顯示期間：網址帶 go=login（選單開到瀏覽器時直接到登入卡）、右上角箭頭；卡片收起時還原 */
+  /* App 內建瀏覽器卡片顯示期間：網址帶 quiz=測驗種類（選單開到瀏覽器時直接到該測驗）、右上角箭頭；卡片收起時還原 */
   const layer = $('#layer');
   const point = document.createElement('div');
   point.className = 'ig-point'; point.setAttribute('aria-hidden', 'true'); point.innerHTML = POINT;

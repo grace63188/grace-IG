@@ -6,10 +6,10 @@
    - 先逛逛（測驗結果頁）：捲到免費資源並亮一下
    - 加入主畫面：瀏覽器提供安裝提示時「安裝 App」鈕，iOS 為分享 → 加入主畫面步驟，App 內建瀏覽器先引導用瀏覽器開啟；在主畫面 App 中開啟時隱藏入口
    只動 transform／opacity／filter；減少動態：不位移、不縮放，只淡入淡出 */
-import { $, $$, reduced, esc } from './core.js?v=20261228a';
-import { track } from './track.js?v=20261228a';
-import { isInApp, inAppName, platform, externalMode, browserUrl } from './auth.js?v=20261228a';
-import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261228a';
+import { $, $$, reduced, esc } from './core.js?v=20261228b';
+import { track } from './track.js?v=20261228b';
+import { isInApp, inAppName, platform, externalMode, browserUrl, markAppUrl } from './auth.js?v=20261228b';
+import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261228b';
 
 const root = document.documentElement;
 const EO = 'cubic-bezier(.23,1,.32,1)', EI = 'cubic-bezier(.55,0,1,.45)';
@@ -141,7 +141,8 @@ export function flashFree() {
 
 /* ---------- 加入主畫面（App 安裝） ----------
    - 已在主畫面 App 中開啟（display-mode: standalone 或 iOS navigator.standalone）：隱藏入口
-   - App 內建瀏覽器：沿用測驗前的「先用瀏覽器開啟」說明（右上角選單插圖＋Android／LINE 開啟鈕），開到本頁首頁
+   - App 內建瀏覽器：沿用測驗前的「先用瀏覽器開啟」說明（右上角選單插圖＋Android／LINE 開啟鈕）；面板開著時網址為 ?open=app（見 auth.markAppUrl），
+     由開啟鈕或 App 選單開到瀏覽器時略過開場、直接開這個面板；面板收起時還原
    - 瀏覽器提供安裝提示（beforeinstallprompt，首頁 head 先接住存於 window.__bip）：「安裝 App」鈕 → prompt()，追蹤 app.prompt
    - iOS：Safari 分享 → 加入主畫面 → 加入；Android 無安裝提示：Chrome 選單步驟；桌機：網址列安裝圖示
    - appinstalled：追蹤 app.installed，面板改顯示完成說明，入口隱藏 */
@@ -183,6 +184,13 @@ function initApp() {
     done.hidden = mode !== 'done';
   }
   paint();
+  /* App 內建瀏覽器：面板開著時網址改為 open=app，收起時還原 */
+  let restoreUrl = null;
+  new MutationObserver(() => {
+    const on = !sheet.hidden && sheet.dataset.mode === 'inapp';
+    if (on && !restoreUrl) restoreUrl = markAppUrl();
+    else if (!on && restoreUrl) { restoreUrl(); restoreUrl = null; }
+  }).observe(sheet, { attributes: true, attributeFilter: ['hidden', 'data-mode'] });
   addEventListener('beforeinstallprompt', () => setTimeout(paint, 0));   /* head 內的監聽已 preventDefault 並存入 window.__bip */
   addEventListener('appinstalled', () => {
     installed = true; window.__bip = null;

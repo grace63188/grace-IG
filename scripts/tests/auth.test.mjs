@@ -18,7 +18,7 @@ globalThis.fetch = async () => { throw new Error('offline'); };                 
 /* 與網頁相同的版本參數匯入（模組網址不同會變成兩份模組，設定狀態不共用） */
 const V = HTML.match(/assets\/js\/v6\.js(\?v=\w+)/)[1];
 const { loadConfig, isDemo } = await import(`../../assets/js/config.js${V}`);
-const { resume, loginUrl, takeGoLogin, markLoginUrl, externalUrl, pendingLine, autoJumpModeOf, autoJumpUrl, arrivedByJump } = await import(`../../assets/js/auth.js${V}`);
+const { resume, loginUrl, appUrl, browserUrl, takeDeepLink, markLoginUrl, markAppUrl, externalUrl, pendingLine, autoJumpModeOf, autoJumpUrl, arrivedByJump } = await import(`../../assets/js/auth.js${V}`);
 const embedded = HTML.match(/id="hub-config">([\s\S]*?)<\/script>/)[1];
 
 test('hub.json 讀取失敗：內嵌設定仍為正式模式', async () => {
@@ -58,7 +58,7 @@ test('pendingLine：LINE 返回時同步讀出所選種類且不清除 state；�
   assert.equal(url.search, '?auth=line&code=C1&state=S1', 'pendingLine 不動網址');
   store.delete('gh.state');
   assert.deepEqual(pendingLine(), { kind: 'ability' }, 'state 遺失仍先顯示登入中（之後由 resume 回 error）');
-  url = new URL('https://grace63188.github.io/grace-IG/?go=login&k=career');
+  url = new URL('https://grace63188.github.io/grace-IG/?quiz=career');
   assert.equal(pendingLine(), null);
   embeddedText = '{}';
   await loadConfig();
@@ -76,33 +76,54 @@ test('正式模式下 state 逾時：同樣回 error state', async () => {
   assert.equal(store.has('gh.state'), false);
 });
 
-test('換到外部瀏覽器的網址：保留路徑與參數、加 go=login，並去掉登入返回參數', () => {
+test('深層連結：保留路徑與參數、加 quiz=測驗種類，並去掉登入返回參數與舊參數', () => {
   url = new URL('https://grace63188.github.io/grace-IG/?utm_source=ig&auth=line&code=x&state=y#top');
-  assert.equal(loginUrl('ability'), 'https://grace63188.github.io/grace-IG/?utm_source=ig&go=login');
-  assert.equal(loginUrl('career'), 'https://grace63188.github.io/grace-IG/?utm_source=ig&go=login&k=career');
+  assert.equal(loginUrl('ability'), 'https://grace63188.github.io/grace-IG/?utm_source=ig&quiz=ability');
+  assert.equal(loginUrl('career'), 'https://grace63188.github.io/grace-IG/?utm_source=ig&quiz=career');
+  url = new URL('https://grace63188.github.io/grace-IG/?go=login&k=career&quiz=career&open=app');
+  assert.equal(loginUrl('ability'), 'https://grace63188.github.io/grace-IG/?quiz=ability');
+  assert.equal(appUrl(), 'https://grace63188.github.io/grace-IG/?open=app');
 });
 
-test('?go=login：回傳測驗種類並清掉 go、k、openExternalBrowser', () => {
+test('載入時讀取深層連結：回傳去處並清掉參數與 #quiz=／#open=app 錨點', () => {
+  url = new URL('https://grace63188.github.io/grace-IG/?utm_source=ig&quiz=career#quiz=career');
+  assert.deepEqual(takeDeepLink(), { kind: 'career', via: 'quiz', jumped: false });
+  assert.equal(url.href, 'https://grace63188.github.io/grace-IG/?utm_source=ig');
+  url = new URL('https://grace63188.github.io/grace-IG/?quiz=ability&openExternalBrowser=1#top');
+  assert.deepEqual(takeDeepLink(), { kind: 'ability', via: 'quiz', jumped: false });
+  assert.equal(url.href, 'https://grace63188.github.io/grace-IG/#top');
   url = new URL('https://grace63188.github.io/grace-IG/?utm_source=ig&go=login&k=career&openExternalBrowser=1');
-  assert.deepEqual(takeGoLogin(), { kind: 'career' });
+  assert.deepEqual(takeDeepLink(), { kind: 'career', via: 'go', jumped: false }, '舊連結 go=login 照常可用');
   assert.equal(url.search, '?utm_source=ig');
+  url = new URL('https://grace63188.github.io/grace-IG/?open=app#open=app');
+  assert.deepEqual(takeDeepLink(), { open: 'app', via: 'open', jumped: false });
+  assert.equal(url.href, 'https://grace63188.github.io/grace-IG/');
+  url = new URL('https://grace63188.github.io/grace-IG/?quiz=other');
+  assert.equal(takeDeepLink(), null, '不明測驗不算深層連結');
   url = new URL('https://grace63188.github.io/grace-IG/');
-  assert.equal(takeGoLogin(), null);
+  assert.equal(takeDeepLink(), null);
 });
 
-test('App 內說明顯示時：網址改為登入網址，收起時還原', () => {
+test('App 內說明顯示時：網址改為深層連結，收起時還原', () => {
   url = new URL('https://grace63188.github.io/grace-IG/?utm_source=ig#top');
   const restore = markLoginUrl('career');
-  assert.equal(url.href, 'https://grace63188.github.io/grace-IG/?utm_source=ig&go=login&k=career#top');
+  assert.equal(url.href, 'https://grace63188.github.io/grace-IG/?utm_source=ig&quiz=career#top');
   restore();
+  assert.equal(url.href, 'https://grace63188.github.io/grace-IG/?utm_source=ig#top');
+  const back = markAppUrl();
+  assert.equal(url.href, 'https://grace63188.github.io/grace-IG/?utm_source=ig&open=app#top');
+  back();
   assert.equal(url.href, 'https://grace63188.github.io/grace-IG/?utm_source=ig#top');
 });
 
 test('外部開啟網址：不再提供 x-safari；Android intent 附 fallback；LINE openExternalBrowser', () => {
   url = new URL('https://grace63188.github.io/grace-IG/');
   assert.equal(externalUrl('safari'), '');
-  assert.equal(externalUrl('intent'), 'intent://grace63188.github.io/grace-IG/?go=login#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fgrace63188.github.io%2Fgrace-IG%2F%3Fgo%3Dlogin;end');
-  assert.equal(externalUrl('line'), 'https://grace63188.github.io/grace-IG/?go=login&openExternalBrowser=1');
+  assert.equal(externalUrl('intent', 'career'), 'intent://grace63188.github.io/grace-IG/?quiz=career#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fgrace63188.github.io%2Fgrace-IG%2F%3Fquiz%3Dcareer;end');
+  assert.equal(externalUrl('line'), 'https://grace63188.github.io/grace-IG/?quiz=ability&openExternalBrowser=1');
+  assert.equal(browserUrl('intent'), 'intent://grace63188.github.io/grace-IG/?open=app#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fgrace63188.github.io%2Fgrace-IG%2F%3Fopen%3Dapp;end');
+  assert.equal(browserUrl('line'), 'https://grace63188.github.io/grace-IG/?open=app&openExternalBrowser=1');
+  assert.equal(browserUrl(''), '');
 });
 
 /* 撕票自動跳轉：UA 判斷與網址 */
@@ -138,22 +159,22 @@ test('防迴圈：剛從自動跳轉過來（xj=1）一律不跳', () => {
   for (const k of ['androidIG', 'androidFB', 'androidThreads', 'androidLINE', 'iosLINE']) assert.equal(autoJumpModeOf(UA[k], { jumped: true }), '', k);
 });
 
-test('自動跳轉網址：保留路徑、參數與錨點，加 go=login、xj=1；intent 交給 Chrome 並附 fallback', () => {
+test('自動跳轉網址：保留路徑、參數與錨點，加 quiz=、xj=1；intent 交給 Chrome 並附 fallback', () => {
   url = new URL('https://grace63188.github.io/grace-IG/?utm_source=ig&code=x#top');
   assert.equal(autoJumpUrl('intent', 'career'),
-    'intent://grace63188.github.io/grace-IG/?utm_source=ig&go=login&k=career&xj=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='
-    + encodeURIComponent('https://grace63188.github.io/grace-IG/?utm_source=ig&go=login&k=career&xj=1#top') + ';end');
-  assert.equal(autoJumpUrl('line', 'ability'), 'https://grace63188.github.io/grace-IG/?utm_source=ig&go=login&xj=1&openExternalBrowser=1#top');
+    'intent://grace63188.github.io/grace-IG/?utm_source=ig&quiz=career&xj=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='
+    + encodeURIComponent('https://grace63188.github.io/grace-IG/?utm_source=ig&quiz=career&xj=1#top') + ';end');
+  assert.equal(autoJumpUrl('line', 'ability'), 'https://grace63188.github.io/grace-IG/?utm_source=ig&quiz=ability&xj=1&openExternalBrowser=1#top');
   assert.equal(autoJumpUrl('', 'ability'), '');
   url = new URL('https://grace63188.github.io/grace-IG/');
-  assert.equal(autoJumpUrl('line'), 'https://grace63188.github.io/grace-IG/?go=login&xj=1&openExternalBrowser=1');
+  assert.equal(autoJumpUrl('line'), 'https://grace63188.github.io/grace-IG/?quiz=ability&xj=1&openExternalBrowser=1');
 });
 
-test('跳轉後開到的頁面：go、k、openExternalBrowser、xj 都清掉，登入網址不帶 xj', () => {
-  url = new URL('https://grace63188.github.io/grace-IG/?utm_source=ig&go=login&k=career&xj=1&openExternalBrowser=1#top');
-  assert.deepEqual(takeGoLogin(), { kind: 'career' });
+test('跳轉後開到的頁面：quiz、openExternalBrowser、xj 都清掉，深層連結不帶 xj', () => {
+  url = new URL('https://grace63188.github.io/grace-IG/?utm_source=ig&quiz=career&xj=1&openExternalBrowser=1#top');
+  assert.deepEqual(takeDeepLink(), { kind: 'career', via: 'quiz', jumped: true });
   assert.equal(url.search, '?utm_source=ig');
   assert.equal(url.hash, '#top');
   url = new URL('https://grace63188.github.io/grace-IG/?xj=1');
-  assert.equal(loginUrl('ability'), 'https://grace63188.github.io/grace-IG/?go=login');
+  assert.equal(loginUrl('ability'), 'https://grace63188.github.io/grace-IG/?quiz=ability');
 });

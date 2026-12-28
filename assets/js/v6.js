@@ -6,20 +6,20 @@
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261228a';
-import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261228a';
-import { initQuiz } from './quiz.js?v=20261228a';
-import { initTickets } from './ticket.js?v=20261228a';
-import { loadConfig } from './config.js?v=20261228a';
-import { initSound, sfx } from './sound.js?v=20261228a';
-import { initTracking, track } from './track.js?v=20261228a';
-import { resume as resumeAuth, takeGoLogin, pendingLine } from './auth.js?v=20261228a';
-import { initGate, errText } from './gate.js?v=20261228a';
-import { initIntro } from './intro.js?v=20261228a';
-import { initEnroll } from './enroll.js?v=20261228a';
-import { renderConsult } from './consult.js?v=20261228a';
-import { replay as replayIntro } from './intro.js?v=20261228a';
-import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261228a';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261228b';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261228b';
+import { initQuiz } from './quiz.js?v=20261228b';
+import { initTickets } from './ticket.js?v=20261228b';
+import { loadConfig } from './config.js?v=20261228b';
+import { initSound, sfx } from './sound.js?v=20261228b';
+import { initTracking, track } from './track.js?v=20261228b';
+import { resume as resumeAuth, takeDeepLink, pendingLine, isInApp } from './auth.js?v=20261228b';
+import { initGate, errText } from './gate.js?v=20261228b';
+import { initIntro } from './intro.js?v=20261228b';
+import { initEnroll } from './enroll.js?v=20261228b';
+import { renderConsult } from './consult.js?v=20261228b';
+import { replay as replayIntro } from './intro.js?v=20261228b';
+import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261228b';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -369,16 +369,19 @@ async function start() {
     startQuiz: (k) => quiz.open(k, $('[data-open="quiz"].k'), { direct: true }),
   });
   initTickets({ open: (k) => gate.open(k), jump: (k) => gate.jump(k) });
-  const go = takeGoLogin();                                             /* ?go=login：讀取後即清掉網址參數 */
+  const dl = takeDeepLink();                                            /* ?quiz=／?open=app（舊 ?go=login）：讀取後即清掉網址參數 */
   cfgP.then(async () => {
     initTracking();
     let ref = ''; try { ref = document.referrer ? new URL(document.referrer).host : ''; } catch (e) { /* 忽略 */ }
     track('page.enter', 'view', { ref });
     /* 從 LINE 授權頁返回：資料中心換 token 要數秒，先顯示「登入中」的儀式卡（所選種類），成功進測驗準備頁；失敗回到儀式卡並顯示原因
-       從 App 內建瀏覽器換到瀏覽器（?go=login）：不等 visitor.me 續期，立刻到登入卡（已登入者直接進準備頁） */
+       深層連結（App 內建瀏覽器換到瀏覽器，?quiz=）：不等 visitor.me 續期，立刻開該測驗——已登入直接進準備頁，未登入先到該測驗的登入卡
+       ?open=app：直接開「加入主畫面」面板；仍在 App 內建瀏覽器時照常顯示開啟說明 */
+    if (dl) track(dl.kind ? 'quiz.deeplink' : 'app.deeplink', 'view', { kind: dl.kind || '', via: dl.via, jumped: dl.jumped, inapp: isInApp() });
     const pl = pendingLine();
     if (pl) gate.hold(pl.kind);
-    else if (go) gate.open(go.kind);
+    else if (dl && dl.kind) gate.open(dl.kind);
+    else if (dl && dl.open === 'app') openSheet('app', $('[data-open="app"]'));
     const r = await resumeAuth();
     if (r && r.kind) {
       if (r.session) { track('auth.success', 'auth', { provider: r.provider, kind: r.kind }); gate.go(r.kind, { fresh: true }); }
