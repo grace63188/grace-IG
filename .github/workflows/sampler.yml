@@ -14,9 +14,10 @@ on:
 permissions:
   contents: write
 
-# 與 live.yml、podcast.yml 共用同一組，避免同時 push 造成衝突
+# 獨立一組：同時只跑一個、最多排一個（連續觸發時只保留最新一次），不會取消排隊中的直播／PODCAST 更新
+# 與其他資料更新同時 push 時，下方 pull --rebase 重試處理（各自只改自己的資料檔）
 concurrency:
-  group: grace-ig-data-update
+  group: grace-ig-sampler
   cancel-in-progress: false
 
 jobs:
