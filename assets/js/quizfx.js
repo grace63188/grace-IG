@@ -9,9 +9,9 @@
    - 時間：以影片的 mediaTime 為唯一時鐘；聲音為成品音軌 assets/quizfx/quiz-{phone|desk}.m4a（sound.js playTrack，受「音效」設定控制）
    - 載入：測驗卡出現或滑過時才由 quiz.js 動態匯入並下載；未就緒、慢速裝置、影片無法播放或卡住時，quiz.js 改用原本的 3-2-1 倒數
    - 測試：window.__qfx = { force, step, nowd } 僅供自動化使用（同 __intro6） */
-import { decodeTrack, playTrack, hushTrack, isMuted } from './sound.js?v=20261228c';
+import { decodeTrack, playTrack, hushTrack, isMuted } from './sound.js?v=20261228d';
 
-const VER = '20261228c';
+const VER = '20261228d';
 export const FPS = 30, NF = 135, DUR = NF / FPS;
 /* 分鏡（秒，按下「開始」＝0）：與影片逐格一致 */
 export const TL = {

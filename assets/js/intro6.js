@@ -9,10 +9,10 @@
    - 載入：只在要播放開場時由 intro.js 動態匯入本模組；影片以 fetch 整檔下載成 Blob（不擋頁面），未就緒時 intro.js 改播舊版開場
    - 退場：播完、SKIP、卡住或太慢（看門狗）都回到同一個收尾——還原 .page 的所有 inline 樣式，首頁即是原樣
    - 測試：window.__intro6 = { force, step, nowd } 僅供自動化使用（force：忽略慢速裝置判斷；step：不自動播放，以 seek(t) 逐格推進；nowd：關閉看門狗） */
-import { $, $$ } from './core.js?v=20261228c';
-import { decodeTrack, playTrack, hushTrack, isMuted } from './sound.js?v=20261228c';
+import { $, $$ } from './core.js?v=20261228d';
+import { decodeTrack, playTrack, hushTrack, isMuted } from './sound.js?v=20261228d';
 
-const VER = '20261228c';
+const VER = '20261228d';
 export const FPS = 30, NF = 239, DUR = NF / FPS;
 /* 分鏡（秒）：與影片逐格一致 */
 export const TL = { tear: 2.92, tp: 4.33, sl0: 4.84, sl1: 5.26, land: 6.95, swap: 7.41 };
