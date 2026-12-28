@@ -2,6 +2,10 @@ name: 更新 Sampler 體驗課程
 
 # 只有手動執行（後台或 Actions → 更新 Sampler 體驗課程 → Run workflow）；不設排程
 on:
+  # TEMP（測試用，合併前移除）：只在 sampler-sync 分支改動本檔時以診斷模式執行
+  push:
+    branches: [sampler-sync]
+    paths: ['.github/workflows/sampler.yml']
   workflow_dispatch:
     inputs:
       diag:
@@ -35,11 +39,11 @@ jobs:
       # 只讀 gracesampler.com 的公開頁面與公開 REST（訪客身分，不需金鑰）
       - name: 讀取 Sampler 公開課程並更新 data/sampler.json
         env:
-          DIAG: ${{ inputs.diag || '0' }}
+          DIAG: ${{ github.event_name == 'push' && '1' || inputs.diag || '0' }}
         run: node scripts/update_sampler.mjs
 
       - name: 有變更才 commit 並 push
-        if: ${{ inputs.diag != '1' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.diag != '1' }}
         run: |
           if [ -z "$(git status --porcelain -- data/sampler.json)" ]; then
             echo "data/sampler.json 無變更，不 commit。"
