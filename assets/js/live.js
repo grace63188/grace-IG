@@ -2,7 +2,7 @@
    start 可為全天日期「YYYY-MM-DD」（allDay）或含時間的 ISO（只取其台北日期）
    狀態只看台北日期：開播日之前「還有 N 天」、當天「今天開播」，台北日期過完才移除該場
    純函式，不碰 DOM（node 測試直接匯入） */
-import { ts, tpe, pad, fmtDate } from './core.js?v=20261228b';
+import { ts, tpe, pad, fmtDate } from './core.js?v=20261228c';
 
 const TPE = 8 * 3600e3, DAY = 864e5;
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -40,25 +40,43 @@ export function upcomingLive(events, t) {
     .sort((a, b) => a.slot.day - b.slot.day);
 }
 
-/* 近期場次清單：只列日期與星期；第一筆＝下次開播 */
+/* 近期場次清單：只列日期與星期；第一筆＝下次開播；同一台北日期只列一次 */
 export function liveList(events, t) {
-  return upcomingLive(events, t).map((x, i) => {
+  const seen = new Set();
+  return upcomingLive(events, t).filter((x) => !seen.has(x.slot.day) && seen.add(x.slot.day)).map((x, i) => {
     const p = tpe(x.slot.day);
-    return { date: md(x.slot.day), mo: pad(p.mo), d: pad(p.d), wk: wk(x.slot.day), full: fmtDate(x.slot.day), next: i === 0 };
+    return { date: md(x.slot.day), mo: pad(p.mo), d: pad(p.d), wk: wk(x.slot.day), full: fmtDate(x.slot.day), ym: `${p.y}.${pad(p.mo)}`, next: i === 0 };
   });
 }
 
-/* 近期場次（票根款）：下次開播＝銅箔邊黑曜票根（直跨兩列），其餘＝霧面小票根；打孔線只作裝飾
-   重畫鍵只看場次日期與「今天」狀態，剩餘天數變動不重畫（避免進場動畫重播） */
+/* 近期場次（票根款）：前 LIST_NEAR 場＝原本的票根格（下次開播＝銅箔邊黑曜票根直跨兩列＋右側 2×2 霧面小票根）
+   之後的場次＝依月份分組的迷你票根（月份標籤 yyyy.mm；票根只寫日與星期，不重複月份）
+   打孔線只作裝飾；重畫鍵只看場次日期與「今天」狀態，剩餘天數變動不重畫（避免進場動畫重播） */
+export const LIST_NEAR = 5;
+const STAGGER_MAX = 10;                                                        /* 進場動畫延遲上限：場次多時不拖長 */
 export const liveListKey = (list, today) => `${today ? 1 : 0}|${list.map((r) => r.full).join(',')}`;
 const PF = '<i class="lt-pf" aria-hidden="true"></i>';
 export function liveListHTML(list) {
-  return list.map((r, i) => r.next
+  return list.slice(0, LIST_NEAR).map((r, i) => r.next
     ? `<li class="lt is-next" style="--i:0" aria-current="true"><span class="lt-foil"><span class="lt-body">`
       + `<span class="lt-k">下次開播</span><span class="sr-only">${r.date}</span>`
       + `<span class="lt-mo en" aria-hidden="true">${r.mo}</span><span class="lt-d en" aria-hidden="true">${r.d}</span>`
       + `${PF}<span class="lt-w">${r.wk}</span></span></span></li>`
     : `<li class="lt" style="--i:${i}"><span class="lt-date en">${r.date}</span>${PF}<span class="lt-w">${r.wk}</span></li>`).join('');
+}
+
+/* 之後場次：依月份分組（同一月份只出現一次標籤）；沒有更多場次時回傳空字串 */
+export function liveMoreHTML(list) {
+  const groups = [];
+  for (const r of list.slice(LIST_NEAR)) {
+    const g = groups.at(-1);
+    if (g && g.ym === r.ym) g.rows.push(r); else groups.push({ ym: r.ym, rows: [r] });
+  }
+  let i = LIST_NEAR;
+  return groups.map((g) => `<div class="lm"><p class="lm-k en">${g.ym}</p><ol class="lm-ol" aria-label="${g.ym}">`
+    + g.rows.map((r) => `<li class="lt lt-s" style="--i:${Math.min(i++, STAGGER_MAX)}"><span class="sr-only">${r.date}</span>`
+      + `<span class="lt-date en" aria-hidden="true">${r.d}</span>${PF}<span class="lt-w">${r.wk}</span></li>`).join('')
+    + '</ol></div>').join('');
 }
 
 /* 畫面文字：卡片、入口鍵、「現在」chip、讀屏標籤（只有日期與星期，不含時間） */

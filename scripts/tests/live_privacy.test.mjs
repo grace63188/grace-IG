@@ -35,11 +35,11 @@ test('標題比對：去除空白、轉大寫後完全等於 IG直播（不做�
   for (const no of ['IG直播準備會議', '我的IG直播心得', '直播', 'IG', 'IG直播2', 'FB直播', '', null, undefined]) assert.equal(isLiveTitle(no), false, String(no));
 });
 
-test('只輸出 IG直播：固定標題與網址、只有允許欄位、排除過期與下個月底之後', () => {
+test('只輸出 IG直播：固定標題與網址、只有允許欄位、排除過期；所有未來場次都保留（不設月底截止）', () => {
   const data = buildLiveData(ics, { now: NOW });
   assert.deepEqual(Object.keys(data), ['updated', 'events']);
-  assert.equal(MAX_EVENTS, 40);
-  // NOW = 10/21 → 時間窗到 11/30 23:59:59（台北）
+  assert.equal(MAX_EVENTS, 200);
+  // NOW = 10/21 → 時間窗到 2027/10/21 23:59:59（台北，安全上限 12 個月）
   assert.deepEqual(data.events, [
     // 每週五系列（RRULE 展開）；10-30 那一次被改名為私人行程 → 從系列移除且不輸出
     { title: 'IG直播', start: '2026-10-23T20:00:00+08:00', end: '2026-10-23T21:30:00+08:00', url: LIVE_URL },
@@ -51,6 +51,11 @@ test('只輸出 IG直播：固定標題與網址、只有允許欄位、排除�
     { title: 'IG直播', start: '2026-11-13T20:00:00+08:00', end: '2026-11-13T21:30:00+08:00', url: LIVE_URL },
     { title: 'IG直播', start: '2026-11-20T20:00:00+08:00', end: '2026-11-20T21:30:00+08:00', url: LIVE_URL },
     { title: 'IG直播', start: '2026-11-27T20:00:00+08:00', end: '2026-11-27T21:30:00+08:00', url: LIVE_URL },
+    { title: 'IG直播', start: '2026-12-04T20:00:00+08:00', end: '2026-12-04T21:30:00+08:00', url: LIVE_URL },
+    { title: 'IG直播', start: '2026-12-11T20:00:00+08:00', end: '2026-12-11T21:30:00+08:00', url: LIVE_URL },
+    { title: 'IG直播', start: '2026-12-18T20:00:00+08:00', end: '2026-12-18T21:30:00+08:00', url: LIVE_URL },
+    { title: 'IG直播', start: '2026-12-25T20:00:00+08:00', end: '2026-12-25T21:30:00+08:00', url: LIVE_URL }, // 每週五系列 COUNT=10 最後一場
+    { title: 'IG直播', start: '2027-02-01T20:00:00+08:00', end: '2027-02-01T21:00:00+08:00', url: LIVE_URL }, // 三個多月後：照樣保留
   ]);
   for (const e of data.events) assert.deepEqual(Object.keys(e), allowedKeys(e));
   assert.deepEqual(leaks(JSON.stringify(data)), []);
@@ -110,13 +115,13 @@ test('實際執行：stdout／stderr 只有 IG直播 計數與成功訊息，不
   assert.equal(r.exit, 0);
   assert.equal(r.stderr, '');
   assert.deepEqual(r.stdout.trim().split('\n'), [
-    'IG直播 9 場',
+    'IG直播 14 場',
     '成功：data/live.json 已更新',
   ]);
   assert.deepEqual(leaks(r.stdout + r.stderr), []);
   assert.ok(!/https?:\/\//.test(r.stdout + r.stderr));
   const saved = JSON.parse(r.file);
-  assert.equal(saved.events.length, 9);
+  assert.equal(saved.events.length, 14);
   assert.deepEqual(leaks(r.file), []);
   for (const e of saved.events) assert.deepEqual(Object.keys(e), allowedKeys(e));
 });
@@ -135,7 +140,7 @@ test('診斷模式（DIAG=1）：只印計數、布林值與候選的時間／�
   const cands = diag.filter((l) => l.startsWith('診斷 候選'));
   assert.ok(cands.length >= 5);
   for (const c of cands) assert.match(c, /^診斷 候選：開始 (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00|-)；全天 (yes|no)；重複 (yes|no)；單次修改 (yes|no)；已取消 (yes|no)；落在時間窗 (yes|no)；完全相等 (yes|no)；正規化長度 \d+$/);
-  assert.deepEqual(lines.filter((l) => !l.startsWith('診斷 ')), ['IG直播 9 場', '成功：data/live.json 已更新']);
+  assert.deepEqual(lines.filter((l) => !l.startsWith('診斷 ')), ['IG直播 14 場', '成功：data/live.json 已更新']);
   assert.deepEqual(leaks(r.stdout + r.stderr), []);
   assert.ok(!/https?:\/\//.test(r.stdout + r.stderr));
 });

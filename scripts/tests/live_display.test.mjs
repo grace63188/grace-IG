@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { liveText, liveSlot, liveDay, upcomingLive, liveList, liveListKey, liveListHTML, gcalUrl, daysLeft, dayStart, GCAL_DETAILS } from '../../assets/js/live.js';
+import { liveText, liveSlot, liveDay, upcomingLive, liveList, liveListKey, liveListHTML, liveMoreHTML, LIST_NEAR, gcalUrl, daysLeft, dayStart, GCAL_DETAILS } from '../../assets/js/live.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const T = (iso) => Date.parse(iso);
@@ -122,14 +122,14 @@ test('近期場次：只列日期＋星期，第一筆標為下次開播，過�
     { start: '2026-12-09T18:00:00+08:00' }, ev, { start: '2026-12-20', allDay: true }, { start: '2026-11-20T18:00:00+08:00' },
   ];
   assert.deepEqual(liveList(evs, T('2026-11-26T20:00:00+08:00')), [
-    { date: '12.02', mo: '12', d: '02', wk: '週三', full: '2026.12.02', next: true },
-    { date: '12.09', mo: '12', d: '09', wk: '週三', full: '2026.12.09', next: false },
-    { date: '12.20', mo: '12', d: '20', wk: '週日', full: '2026.12.20', next: false },
+    { date: '12.02', mo: '12', d: '02', wk: '週三', full: '2026.12.02', ym: '2026.12', next: true },
+    { date: '12.09', mo: '12', d: '09', wk: '週三', full: '2026.12.09', ym: '2026.12', next: false },
+    { date: '12.20', mo: '12', d: '20', wk: '週日', full: '2026.12.20', ym: '2026.12', next: false },
   ]);
   assert.equal(liveList(evs, T('2026-12-03T09:00:00+08:00'))[0].date, '12.09');
   const v6 = read('assets/js/v6.js'), html = read('index.html');
   assert.match(v6, /\$\('#lv-list'\)\.hidden = list\.length < 2;/);       // 只有一場時不顯示清單（不重複大字日期）
-  assert.match(html, /<div class="lv-list" id="lv-list" hidden><p class="lv-list-k" id="lv-list-k">近期場次<\/p><ol id="lv-list-ol" aria-labelledby="lv-list-k"><\/ol><\/div>/);
+  assert.match(html, /<div class="lv-list" id="lv-list" hidden><p class="lv-list-k" id="lv-list-k">近期場次<\/p><ol id="lv-list-ol" aria-labelledby="lv-list-k"><\/ol><div class="lv-more" id="lv-more"><\/div><\/div>/);
 });
 
 test('沒有場次計數（1/3、第 N 場）', () => {
@@ -161,8 +161,9 @@ test('近期場次重畫鍵：只看場次日期與今天狀態，剩餘天數�
   assert.notEqual(at('2027-01-06T00:00:00+08:00'), a);    // 場次過完 → 重畫
   assert.notEqual(liveListKey(liveList([...evs, { start: '2027-01-20' }], T('2026-12-25T12:00:00+08:00')), false), a);
   const v6 = read('assets/js/v6.js');
-  assert.match(v6, /const lk = list\.length < 2 \? '' : liveListKey\(list, on\);\n\s*if \(lk !== listKey\) \{ listKey = lk; \$\('#lv-list-ol'\)\.innerHTML = lk \? liveListHTML\(list\) : ''; \}/);
+  assert.match(v6, /const lk = list\.length < 2 \? '' : liveListKey\(list, on\);\n\s*if \(lk !== listKey\) \{ listKey = lk; \$\('#lv-list-ol'\)\.innerHTML = lk \? liveListHTML\(list\) : ''; \$\('#lv-more'\)\.innerHTML = lk \? liveMoreHTML\(list\) : ''; \}/);
   assert.match(v6, /ol\.classList\.remove\('lt-in'\); void ol\.offsetWidth; ol\.classList\.add\('lt-in'\);/);
+  assert.match(v6, /const ol = \$\('#lv-list'\);/);       // 票根格與月份分組一起重播進場動畫
 });
 
 test('近期場次 CSS：動畫只在未要求減少動態時啟用；舊清單樣式移除', () => {
@@ -174,4 +175,58 @@ test('近期場次 CSS：動畫只在未要求減少動態時啟用；舊清單�
   assert.equal((css.match(/animation:lt-/g) || []).length, 2);
   assert.ok(!(css.slice(0, nm) + css.slice(nm + block.length)).match(/animation:lt-/));
   assert.doesNotMatch(css, /\.lv-list li|is-next::after/);
+});
+
+/* 多個月份的場次（例：排到半年後） */
+const MANY = ['2027-01-05', '2027-01-11', '2027-01-26', '2027-01-27', '2027-01-28', '2027-01-30',
+  '2027-02-03', '2027-02-10', '2027-03-15', '2027-06-01', '2027-06-08', '2027-12-20'].map((start) => ({ title: 'IG直播', start, allDay: true }));
+const NOWM = T('2026-12-28T12:00:00+08:00');
+
+test('多個月份：同一台北日期只列一次（全天＋含時間、重複資料）', () => {
+  const dup = [...MANY, { title: 'IG直播', start: '2027-01-05T20:00:00+08:00', end: '2027-01-05T21:00:00+08:00' }, { title: 'IG直播', start: '2027-02-03', allDay: true }];
+  const list = liveList(dup, NOWM);
+  assert.equal(list.length, MANY.length);
+  assert.equal(new Set(list.map((r) => r.full)).size, list.length);
+  assert.equal(list.filter((r) => r.next).length, 1);
+  assert.equal(list[0].full, '2027.01.05');
+});
+
+test('多個月份：前 5 場維持票根格，其餘依月份分組；日期不重複出現', () => {
+  const list = liveList(MANY, NOWM);
+  const near = liveListHTML(list), more = liveMoreHTML(list);
+  assert.equal(LIST_NEAR, 5);
+  assert.equal((near.match(/<li /g) || []).length, LIST_NEAR);
+  assert.equal((near.match(/class="lt is-next"/g) || []).length, 1);
+  assert.match(near, /<span class="lt-date en">01\.28<\/span>/);
+  assert.doesNotMatch(near, /01\.30|02\.03/);
+  /* 月份標籤依序、每個月份只出現一次（1 月剩下的 01.30 接在格子後面，仍標 2027.01） */
+  assert.deepEqual([...more.matchAll(/<p class="lm-k en">([^<]+)<\/p>/g)].map((m) => m[1]), ['2027.01', '2027.02', '2027.03', '2027.06', '2027.12']);
+  assert.equal((more.match(/<li /g) || []).length, MANY.length - LIST_NEAR);
+  assert.match(more, /<ol class="lm-ol" aria-label="2027\.06"><li class="lt lt-s" style="--i:\d+"><span class="sr-only">06\.01<\/span><span class="lt-date en" aria-hidden="true">01<\/span><i class="lt-pf" aria-hidden="true"><\/i><span class="lt-w">週二<\/span><\/li>/);
+  /* 每個日期在整份清單只出現一次 */
+  for (const r of list) {
+    const inNear = near.includes(`>${r.date}<`), inMore = more.includes(`<span class="sr-only">${r.date}</span>`);
+    assert.equal(Number(inNear) + Number(inMore), 1, r.full);
+  }
+  /* 進場動畫延遲有上限，場次多時不拖長 */
+  const is = [...(near + more).matchAll(/--i:(\d+)/g)].map((m) => +m[1]);
+  assert.ok(Math.max(...is) <= 10);
+  assert.doesNotMatch(near + more, /\d{1,2}:\d{2}|暫定|\p{Extended_Pictographic}/u);
+});
+
+test('多個月份：場次不多時沒有月份分組；過完的場次移除後分組跟著更新', () => {
+  assert.equal(liveMoreHTML(liveList(MANY.slice(0, 5), NOWM)), '');
+  assert.equal(liveMoreHTML(liveList(MANY.slice(0, 2), NOWM)), '');
+  const later = liveList(MANY, T('2027-01-29T09:00:00+08:00'));
+  assert.equal(later[0].full, '2027.01.30');
+  assert.deepEqual([...liveMoreHTML(later).matchAll(/<p class="lm-k en">([^<]+)<\/p>/g)].map((m) => m[1]), ['2027.06', '2027.12']);
+});
+
+test('多個月份：倒數與下次開播只看最近一場（跨月、跨年不受影響）', () => {
+  const x = upcomingLive(MANY, NOWM)[0];
+  const L = liveText(x.e, NOWM);
+  assert.equal(L.full, '2027.01.05'); assert.equal(L.days, 8); assert.equal(L.days_text, '還有 8 天');
+  const css = read('assets/css/v7.css');
+  assert.match(css, /\.lv-list \.lm-ol\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.lv-more:empty\{display:none\}/);
 });

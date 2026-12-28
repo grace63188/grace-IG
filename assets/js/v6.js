@@ -6,20 +6,20 @@
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261228b';
-import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, gcalUrl } from './live.js?v=20261228b';
-import { initQuiz } from './quiz.js?v=20261228b';
-import { initTickets } from './ticket.js?v=20261228b';
-import { loadConfig } from './config.js?v=20261228b';
-import { initSound, sfx } from './sound.js?v=20261228b';
-import { initTracking, track } from './track.js?v=20261228b';
-import { resume as resumeAuth, takeDeepLink, pendingLine, isInApp } from './auth.js?v=20261228b';
-import { initGate, errText } from './gate.js?v=20261228b';
-import { initIntro } from './intro.js?v=20261228b';
-import { initEnroll } from './enroll.js?v=20261228b';
-import { renderConsult } from './consult.js?v=20261228b';
-import { replay as replayIntro } from './intro.js?v=20261228b';
-import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261228b';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261228c';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, liveMoreHTML, gcalUrl } from './live.js?v=20261228c';
+import { initQuiz } from './quiz.js?v=20261228c';
+import { initTickets } from './ticket.js?v=20261228c';
+import { loadConfig } from './config.js?v=20261228c';
+import { initSound, sfx } from './sound.js?v=20261228c';
+import { initTracking, track } from './track.js?v=20261228c';
+import { resume as resumeAuth, takeDeepLink, pendingLine, isInApp } from './auth.js?v=20261228c';
+import { initGate, errText } from './gate.js?v=20261228c';
+import { initIntro } from './intro.js?v=20261228c';
+import { initEnroll } from './enroll.js?v=20261228c';
+import { renderConsult } from './consult.js?v=20261228c';
+import { replay as replayIntro } from './intro.js?v=20261228c';
+import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261228c';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -60,7 +60,7 @@ function openSheet(name, from, { ritual = false } = {}) {
   }
   if (name === 'event') paintCampaign(now());
   if (name === 'live') {                                                   /* 開啟時票根進場動畫重播一次 */
-    const ol = $('#lv-list-ol');
+    const ol = $('#lv-list');                                              /* 票根格與月份分組一起重播 */
     ol.classList.remove('lt-in'); void ol.offsetWidth; ol.classList.add('lt-in');
   }
   setTimeout(() => { const h = next.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); }, 30);
@@ -246,7 +246,7 @@ function paintLive(t) {
   ig.classList.toggle('gl-ink', !L); ig.classList.toggle('cta-main', !L);
   ig.classList.toggle('gl-clear', !!L); ig.classList.toggle('cta-sec', !!L);
   ['#lv-k', '#lv-note', '#lv-days'].forEach((s) => { $(s).hidden = !L; });
-  if (!L) { $('#lv-list').hidden = true; $('#lv-list-ol').innerHTML = ''; listKey = ''; }
+  if (!L) { $('#lv-list').hidden = true; $('#lv-list-ol').innerHTML = ''; $('#lv-more').innerHTML = ''; listKey = ''; }
   const date = $('#kl-date'), when = $('#kl-when'), ld = $('#lv-date');
   $('#kl-f').hidden = !L;
   if (!L) {
@@ -271,10 +271,10 @@ function paintLive(t) {
   ld.className = 'big-date en'; ld.innerHTML = `<span class="yr">${p.y}.</span>${pad(p.mo)}.${pad(p.d)}<span class="wk">${L.wk}</span>`;
   const dd = $('#lv-days'); dd.classList.toggle('on', on);
   dd.innerHTML = on ? '今天開播' : `還有 <b class="en">${L.days}</b> 天`;
-  /* 近期場次（票根款）：兩場以上才顯示；只在場次日期或今天狀態改變時重畫 */
+  /* 近期場次（票根款）：兩場以上才顯示；前 5 場為票根格，之後依月份分組；只在場次日期或今天狀態改變時重畫 */
   $('#lv-list').hidden = list.length < 2;
   const lk = list.length < 2 ? '' : liveListKey(list, on);
-  if (lk !== listKey) { listKey = lk; $('#lv-list-ol').innerHTML = lk ? liveListHTML(list) : ''; }
+  if (lk !== listKey) { listKey = lk; $('#lv-list-ol').innerHTML = lk ? liveListHTML(list) : ''; $('#lv-more').innerHTML = lk ? liveMoreHTML(list) : ''; }
   const cal = $('#live-cal'); cal.href = gcalUrl(e); cal.setAttribute('aria-label', L.calLabel);
 }
 

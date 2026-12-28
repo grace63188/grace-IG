@@ -286,6 +286,16 @@
 .is-next .lt-pf{margin:8px -4px 6px;background-image:radial-gradient(circle 1.2px at 50% 50%,rgba(240,195,166,.55) 90%,transparent 100%)}
 .is-next .lt-pf::before,.is-next .lt-pf::after{background:var(--clay);box-shadow:inset -1px 0 1px rgba(168,91,60,.6)}
 .is-next .lt-w{color:var(--obs-ink)}
+/* 之後場次：依月份分組的迷你票根（月份標籤＋兩側細線；票根只寫日與星期，四欄） */
+.lv-more{max-width:320px;margin:0 auto}
+.lv-more:empty{display:none}
+.lm{margin-top:16px}
+.lm-k{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:500;letter-spacing:.2em;padding-left:.2em;color:var(--mute);font-variant-numeric:tabular-nums}
+.lm-k::before,.lm-k::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--rule),transparent)}
+.lv-list .lm-ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:none;margin:8px 0 0;padding:0;list-style:none}
+.lt-s{padding:8px 4px 6px;border-radius:10px}
+.lt-s .lt-date{font-size:17px}
+.lt-s .lt-pf{margin:5px -4px 4px}
 /* 開啟卡片時：小票根依序浮入、下次開播票根旋入；光澤每 5 秒掠過一次（減少動態：全部靜止） */
 @media (prefers-reduced-motion:no-preference){
   .lt-in .lt{animation:lt-in 560ms var(--ease-out) both;animation-delay:calc(var(--i) * 70ms + 90ms)}
@@ -334,6 +344,8 @@
   .lv-list ol{gap:8px}
   .lt-date{font-size:15.5px}
   .lt-d{font-size:34px}
+  .lv-list .lm-ol{gap:6px}
+  .lt-s .lt-date{font-size:16px}
 }
 
 /* Logo＝回到首頁：連結只包住 Logo，尺寸不變（無版面位移）；點擊區 ≥44px；按下輕微縮放 */

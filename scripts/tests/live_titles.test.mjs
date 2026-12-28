@@ -2,7 +2,7 @@
 // 執行：node --test scripts/tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLiveData, isLiveTitle, normalizeTitle, titleCore, windowEndMs, LIVE_URL } from '../update_live.mjs';
+import { buildLiveData, isLiveTitle, normalizeTitle, titleCore, windowEndMs, LIVE_URL, MAX_EVENTS } from '../update_live.mjs';
 import { toTaipeiISO } from '../lib/common.mjs';
 import { collectOccurrences } from '../lib/ics.mjs';
 
@@ -51,14 +51,20 @@ test('每週重複（WEEKLY BYDAY）從過去開始的系列，取出下一場',
   assert.deepEqual(starts(ics).slice(0, 2), ['2026-10-23T20:00:00+08:00', '2026-10-30T20:00:00+08:00']);
 });
 
-test('每月重複：BYMONTHDAY（時間窗到 11 月底，12/25 超出）', () => {
+test('每月重複：BYMONTHDAY（時間窗安全上限 12 個月：到 2027/10/23，2027/10/25 超出）', () => {
   const ics = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20260825T200000\r\nDTEND;TZID=Asia/Taipei:20260825T210000\r\nRRULE:FREQ=MONTHLY;BYMONTHDAY=25');
-  assert.deepEqual(starts(ics), ['2026-10-25T20:00:00+08:00', '2026-11-25T20:00:00+08:00']);
+  const got = starts(ics);
+  assert.equal(got.length, 12);
+  assert.deepEqual(got.slice(0, 3), ['2026-10-25T20:00:00+08:00', '2026-11-25T20:00:00+08:00', '2026-12-25T20:00:00+08:00']);
+  assert.equal(got.at(-1), '2027-09-25T20:00:00+08:00');
 });
 
 test('每月重複：第 n 個週幾（Google「每月第四個週日」）與最後一個週五', () => {
   const ics = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20260823T193000\r\nDTEND;TZID=Asia/Taipei:20260823T210000\r\nRRULE:FREQ=MONTHLY;BYDAY=4SU');
-  assert.deepEqual(starts(ics), ['2026-10-25T19:30:00+08:00', '2026-11-22T19:30:00+08:00']);
+  const got = starts(ics);
+  assert.deepEqual(got.slice(0, 3), ['2026-10-25T19:30:00+08:00', '2026-11-22T19:30:00+08:00', '2026-12-27T19:30:00+08:00']);
+  assert.equal(got.length, 12);
+  assert.equal(got.at(-1), '2027-09-26T19:30:00+08:00'); // 2027/10/24 超出 12 個月上限
   const last = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20260925T200000\r\nDTEND;TZID=Asia/Taipei:20260925T210000\r\nRRULE:FREQ=MONTHLY;BYDAY=-1FR;COUNT=3');
   assert.deepEqual(starts(last), ['2026-10-30T20:00:00+08:00', '2026-11-27T20:00:00+08:00']);
 });
@@ -109,38 +115,44 @@ test('全天行程保留到台北日期過完；隔天移除', () => {
   assert.equal(buildLiveData(one, { now: new Date('2026-10-26T00:00:00+08:00') }).events.length, 0);
 });
 
-test('時間窗：結束於下個月最後一刻（台北時間），跨年與閏年', () => {
+test('時間窗：安全上限＝12 個月後同一天的最後一刻（台北時間），跨年、大小月與閏年', () => {
   const end = (iso) => toTaipeiISO(windowEndMs(new Date(iso)) + 1);
-  assert.equal(end('2026-10-31T15:00:00Z'), '2026-12-01T00:00:00+08:00'); // 10/31 23:00 台北 → 到 11 月底
-  assert.equal(end('2026-10-31T16:30:00Z'), '2027-01-01T00:00:00+08:00'); // 排程延遲到 11/1 00:30 台北 → 到 12 月底
-  assert.equal(end('2026-11-30T15:00:00Z'), '2027-01-01T00:00:00+08:00'); // 跨年
-  assert.equal(end('2028-01-31T15:00:00Z'), '2028-03-01T00:00:00+08:00'); // 閏年 2 月整月
-  assert.equal(end('2026-10-15T02:00:00Z'), '2026-12-01T00:00:00+08:00'); // 月中手動：本月剩餘＋下個月
-  assert.equal(end('2026-10-26T15:00:00Z'), '2026-12-01T00:00:00+08:00'); // 26 日排程（台北 23:00）→ 本月剩餘＋11 月整月
-  assert.equal(end('2026-12-26T15:00:00Z'), '2027-02-01T00:00:00+08:00'); // 26 日排程跨年 → 到 1 月底
-  assert.equal(end('2028-01-26T15:00:00Z'), '2028-03-01T00:00:00+08:00'); // 26 日排程 → 閏年 2 月整月
+  assert.equal(end('2026-10-26T15:00:00Z'), '2027-10-27T00:00:00+08:00'); // 26 日排程（台北 23:00）→ 到隔年 10/26
+  assert.equal(end('2026-12-26T15:00:00Z'), '2027-12-27T00:00:00+08:00'); // 跨年排程
+  assert.equal(end('2026-10-31T16:30:00Z'), '2027-11-02T00:00:00+08:00'); // UTC 仍是 10/31、台北已是 11/1
+  assert.equal(end('2027-01-31T15:00:00Z'), '2028-02-01T00:00:00+08:00'); // 隔年同月同日
+  assert.equal(end('2028-02-29T04:00:00Z'), '2029-03-01T00:00:00+08:00'); // 閏日 → 隔年 2/28 為止
+  assert.equal(end('2027-02-28T04:00:00Z'), '2028-02-29T00:00:00+08:00'); // 隔年為閏年：仍到 2/28 為止
 });
 
-test('26 日排程：本月剩餘＋下個月整月都載入，下下個月 1 號起不載入', () => {
+test('不設月底截止：下個月、三個月後、半年後、11 個月後的場次都載入；超過 12 個月才略過', () => {
+  const run26 = new Date('2026-12-26T15:00:00Z'); // 台北 12/26 23:00
+  const one = (d) => buildLiveData(cal(`SUMMARY:IG直播\r\nDTSTART;VALUE=DATE:${d}\r\nDTEND;VALUE=DATE:${d}`.replace(/(DTEND;VALUE=DATE:)(\d+)/, (_, k, x) => k + String(+x + 1))), { now: run26 }).events;
+  for (const d of ['20270105', '20270301', '20270615', '20271130', '20271226']) assert.equal(one(d).length, 1, d);
+  for (const d of ['20271227', '20280105']) assert.equal(one(d).length, 0, d);
+  const at = buildLiveData(cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20271226T233000\r\nDTEND;TZID=Asia/Taipei:20271227T003000'), { now: run26 }).events;
+  assert.equal(at.length, 1); // 上限當天深夜開播仍在窗內
+  assert.equal(buildLiveData(cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20271227T000000\r\nDTEND;TZID=Asia/Taipei:20271227T010000'), { now: run26 }).events.length, 0);
+});
+
+test('每日重複（誤設的無限系列）：受 12 個月與 MAX_EVENTS 雙重上限保護', () => {
   const run26 = new Date('2026-10-26T15:00:00Z'); // 台北 10/26 23:00
   const ics = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20261002T200000\r\nDTEND;TZID=Asia/Taipei:20261002T210000\r\nRRULE:FREQ=DAILY;INTERVAL=1');
   const got = buildLiveData(ics, { now: run26 }).events.map((e) => e.start);
-  assert.equal(got.length, 35); // 10/27–10/31（5 場）＋11 月（30 場），未超過 MAX_EVENTS
+  assert.equal(got.length, MAX_EVENTS);
   assert.equal(got[0], '2026-10-27T20:00:00+08:00');
-  assert.equal(got.at(-1), '2026-11-30T20:00:00+08:00');
-  const next = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20261201T000000\r\nDTEND;TZID=Asia/Taipei:20261201T010000');
-  assert.equal(buildLiveData(next, { now: run26 }).events.length, 0);
+  const weekly = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20261002T200000\r\nDTEND;TZID=Asia/Taipei:20261002T210000\r\nRRULE:FREQ=WEEKLY;BYDAY=FR');
+  const w = buildLiveData(weekly, { now: run26 }).events.map((e) => e.start);
+  assert.equal(w[0], '2026-10-30T20:00:00+08:00');
+  assert.equal(w.at(-1), '2027-10-22T20:00:00+08:00'); // 每週五：一路到 12 個月上限前最後一個週五
+  assert.equal(w.length, 52);
 });
 
-test('月底執行：下個月整月都載入，下下個月 1 號起不載入', () => {
-  const monthEnd = new Date('2026-10-31T15:00:00Z'); // 台北 10/31 23:00
-  const ics = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20261002T200000\r\nDTEND;TZID=Asia/Taipei:20261002T210000\r\nRRULE:FREQ=DAILY;INTERVAL=1');
-  const got = buildLiveData(ics, { now: monthEnd }).events.map((e) => e.start);
-  assert.equal(got.length, 30);
-  assert.equal(got[0], '2026-11-01T20:00:00+08:00');
-  assert.equal(got.at(-1), '2026-11-30T20:00:00+08:00');
-  const edge = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20261130T233000\r\nDTEND;TZID=Asia/Taipei:20261201T003000');
-  assert.equal(buildLiveData(edge, { now: monthEnd }).events.length, 1); // 11/30 深夜開播仍在窗內
-  const next = cal('SUMMARY:IG直播\r\nDTSTART;TZID=Asia/Taipei:20261201T000000\r\nDTEND;TZID=Asia/Taipei:20261201T010000');
-  assert.equal(buildLiveData(next, { now: monthEnd }).events.length, 0);
+test('標題比對不變：只取「IG直播」，《直播預告》等其他行程一律略過', () => {
+  const run26 = new Date('2026-12-26T15:00:00Z');
+  for (const t of ['《直播預告》', '直播預告', 'IG直播預告', '《IG直播》預告', 'IG直播準備會議']) {
+    assert.equal(buildLiveData(cal(`SUMMARY:${t}\r\nDTSTART;VALUE=DATE:20270601\r\nDTEND;VALUE=DATE:20270602`), { now: run26 }).events.length, 0, t);
+  }
+  assert.deepEqual(buildLiveData(cal('SUMMARY:《IG直播》\r\nDTSTART;VALUE=DATE:20270601\r\nDTEND;VALUE=DATE:20270602'), { now: run26 }).events,
+    [{ title: 'IG直播', start: '2027-06-01', allDay: true, url: LIVE_URL }]);
 });

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// 更新 data/live.json：讀取 Google 日曆私人 iCal 網址（secret LIVE_ICS_URL）→ 從現在到「下個月底」（台北時間）的「IG直播」
-// 排程：每月 26 日台北 23:00 執行一次，載入本月剩餘＋下個月整月；手動執行同樣為本月剩餘＋下個月
+// 更新 data/live.json：讀取 Google 日曆私人 iCal 網址（secret LIVE_ICS_URL）→ 所有尚未結束的「IG直播」（不設月底截止）
+// 安全上限：只看到 12 個月後的同一天為止（台北時間），並以 MAX_EVENTS 限制筆數，避免誤設的無限重複行程灌爆檔案
+// 排程：每月 26 日台北 23:00 執行一次；手動執行相同
 // 不需額外套件（Node 20+ 內建 fetch）。
 //
 // 隱私規則（repo 與 Actions 紀錄皆為公開）：
@@ -18,14 +19,17 @@ import { collectOccurrences, decodeIcsBytes, summarizeEvents } from './lib/ics.m
 export const LIVE_TITLE = 'IG直播';
 export const LIVE_URL = 'https://www.instagram.com/grace.wwwwwwww';
 export const DEFAULT_URL = LIVE_URL; // 舊名稱相容
-export const MAX_EVENTS = 40; // 約兩個月的場次上限；網站只顯示下一場（已結束的由前端略過）
+export const MAX_EVENTS = 200; // 筆數安全上限（一年內的場次遠低於此數）；已結束的由前端略過
+export const HORIZON_MONTHS = 12; // 時間窗安全上限：12 個月
 
 const TPE_OFFSET_MS = 8 * 60 * 60 * 1000; // 台灣無日光節約
 
-/** 時間窗結束：下個月最後一刻（台北時間），即「下下個月 1 日 00:00 台北」前 1 毫秒 */
+/** 時間窗結束：12 個月後同一天的最後一刻（台北時間）；該月沒有同一天時取該月最後一天（例：2/29 → 隔年 2/28） */
 export function windowEndMs(now = new Date()) {
   const t = new Date(now.getTime() + TPE_OFFSET_MS);
-  return Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 2, 1) - TPE_OFFSET_MS - 1;
+  const y = t.getUTCFullYear(), m = t.getUTCMonth() + HORIZON_MONTHS;
+  const dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return Date.UTC(y, m, Math.min(t.getUTCDate(), dim) + 1) - TPE_OFFSET_MS - 1;
 }
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
