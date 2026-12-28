@@ -9,6 +9,7 @@
 - **PODCAST 更新**：每天台北 06:07 讀取 Apple Podcasts 與 RSS，把最新一集（含集數）寫入 `data/podcast.json`，作為保底；新集數上架後可在後台「設定 → PODCAST → 立即更新 PODCAST」手動觸發，或在 Actions 執行「更新 PODCAST 最新一集」，內容沒變不會 commit
 - **直播更新**：每月 26 日台北 23:00 讀取 Google 日曆一次，只取標題為「IG直播」的行程，把所有尚未結束的場次寫入 `data/live.json`（安全上限：12 個月內、最多 200 場）
 - **月中異動**：月中新增或改動行程時，到「Actions」手動執行一次；手動執行同樣載入所有尚未結束的場次
+- **體驗課程更新**：手動執行「更新 Sampler 體驗課程」讀取 Sampler 公開課程列表（`/courses/`）與公開 REST，把同時符合「分類 G.R.A.C.E SAMPLER、公開、開放招生」的課程寫入 `data/sampler.json`（新到舊）；沒有符合的課程時體驗課程只顯示「前往 Sampler」；不設排程
 - **變更才提交**：資料沒變時不產生 commit；直播的 commit 訊息固定為「更新 IG直播 時間」
 - **失敗保護**：讀取失敗時保留原本的 JSON；網站另有內嵌預設值，資料檔讀不到時照常顯示
 - **保持啟用**：每週檢查一次，最後一次 commit 超過 50 天時自動推送空 commit，避免排程被 GitHub 停用
@@ -53,6 +54,7 @@
 - **啟用排程**：首次進入若出現啟用提示，按「I understand my workflows, go ahead and enable them」
 - **直播流程**：左側點「更新 IG直播 時間」→ 右側「Run workflow」→ 分支選 `main` →「Run workflow」
 - **PODCAST 流程**：左側點「更新 PODCAST 最新一集」→ 同樣執行一次
+- **體驗課程流程**：左側點「更新 Sampler 體驗課程」→「Run workflow」；診斷模式選 `1` 只在紀錄列出每門課的判斷（名稱、分類、私密、招生、顯示或隱藏），不 commit
 - **後台觸發**：後台「設定」頁的「立即更新直播時間」「立即更新 PODCAST」按鈕會執行同一個流程，使用同一組金鑰
 - **查看結果**：綠色勾勾為成功；紅色叉叉點進去看錯誤分類
 - **確認資料**：成功後到 `data/live.json`、`data/podcast.json` 查看內容
