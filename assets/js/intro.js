@@ -11,9 +11,9 @@
    v6（intro6.js，金鷹開場）：完整開場優先播 v6——待機時動態匯入並下載影片；按 Enter 時已就緒就播，
    還在下載最多等 2.5 秒（intro-wait），逾時、不支援（無 WebGL／H.264、慢速裝置、省流量）或起播失敗 → 播本檔的環繞開場
    v6 播放中 SKIP 一直可見，按 SKIP 或 Esc 以 200ms 交叉淡化露出首頁；減少動態維持只淡入淡出 */
-import { $, $$, reduced, setInert } from './core.js?v=20261228f';
-import { sfx, unlock, hushIntro, clock } from './sound.js?v=20261228f';
-import { track } from './track.js?v=20261228f';
+import { $, $$, reduced, setInert } from './core.js?v=20261228g';
+import { sfx, unlock, hushIntro, clock } from './sound.js?v=20261228g';
+import { track } from './track.js?v=20261228g';
 
 export const INTRO_KEY = 'grace.intro.seen';
 const OLD_KEY = 'grace.intro.v1';                            /* 舊版（每個工作階段一次）的紀錄，僅清除 */
@@ -215,7 +215,7 @@ function noScroll(e) { if (state === 'idle' || state === 'play' || state === 'wa
    入口卡、殘影、光軌的關鍵影格多（每個元素上百格），在 Enter 那一下才產生與解析，手機上會讓第一格延遲上百毫秒、吃掉 120ms 的蓄力。
    待機時（首頁被遮住、卡片本來就看不見）先量好位置並建立「暫停在 0」的動畫；Enter 時只要 play()。
    版面簽章（視窗尺寸、各卡 offset、Logo 位置）不同就作廢重建；視窗改變尺寸時重新預建。 */
-/* B 通行證：落位目標＝首頁六個入口（[data-land]，依文件順序：直播主欄、官網、正式入學、預約諮詢、體驗課程、開始測驗） */
+/* B 票面：落位目標＝首頁六個入口（[data-land]，依文件順序：直播主欄、官網、正式入學、預約諮詢、體驗課程、開始測驗） */
 function measure() {
   const keys = $$('[data-land]'), logo = $('.mast .logo');
   const m = el.mark.getBoundingClientRect(), L = logo.getBoundingClientRect(), vw = window.innerWidth;
@@ -227,7 +227,7 @@ function buildHeavy(M) {
   const g = geometry(M.vw, M.m), out = [];
   const fins = M.keys.map((k) => { const r = k.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; });
   const A = (node, kf, o) => { const x = node.animate(kf, o); x.pause(); x.currentTime = 0; out.push(x); return x; };
-  /* 通行證的入口列是寬而矮的長條：環繞時以寬度 1.6 倍卡寬縮放（最多原尺寸），不壓成細線 */
+  /* 票面的入口列是寬而矮的長條：環繞時以寬度 1.6 倍卡寬縮放（最多原尺寸），不壓成細線 */
   const sOf = (f) => Math.min(1, (g.cardW * 1.6) / f.w);
   M.keys.forEach((k, i) => A(k, cardFrames(i, { ...g, s: sOf(fins[i]) }, fins[i]), { duration: landEnd(i), fill: 'both', easing: 'linear' }));
   /* 殘影：每張卡兩層，落後 34／68ms，只在高速時浮現 */
@@ -339,7 +339,7 @@ function primeV6() {
   if (reduced() || !canAnimate()) return;
   if (v6 && v6.ok !== false) return;
   const me = { mod: null, ok: null, ready: null };
-  me.ready = import('./intro6.js?v=20261228f')
+  me.ready = import('./intro6.js?v=20261228g')
     .then((m) => { me.mod = m; return m.prepare(); })
     .then((ok) => { me.ok = !!ok; return me.ok; }, () => { me.ok = false; return false; });
   v6 = me;
@@ -424,7 +424,7 @@ function playLegacy() {
   const dx = L.left + L.width / 2 - (m.left + m.width / 2), dy = L.top + L.height / 2 - (m.top + m.height / 2), sc = L.width / m.width;
   const fly = A(el.mark, [{ transform: 'none' }, { transform: `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${sc.toFixed(4)})` }], { duration: TL.logoDur, delay: TL.logo, easing: 'cubic-bezier(0.7, 0, 0.15, 1)', fill: 'forwards' });
   fly.finished.then(() => { if (state !== 'play') return; root.classList.add('intro-landed'); el.mark.style.visibility = 'hidden'; }, () => {});
-  /* 通行證紙面：入口落位前自出票口往下印出（只動 transform／opacity） */
+  /* 票面紙面：入口落位前自出票口往下印出（只動 transform／opacity） */
   const paper = $('.pass-paper');
   if (paper) A(paper, [{ opacity: 0, transform: 'translateY(-36px) scaleY(.9)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: TL.land - 260, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'backwards' });
   /* 分組標題、打孔線、免費資源、官方客服、本站設定最後依序淡入（總長不超過 400ms 的間隔） */

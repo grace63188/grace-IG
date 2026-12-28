@@ -1,25 +1,25 @@
-/* v6 進入點：首頁通行證（B）＋面板（自點按的入口抽出）
-   B 通行證：近期（直播、活動）→ 學院入口 → 自我測驗 → 免費資源（首頁直接外連）→ 官方客服 → 本站設定；呈現與動態見 pass.css／pass.js
+/* v6 進入點：首頁票面（B）＋面板（自點按的入口抽出）
+   B 票面：近期（直播、活動）→ 學院入口 → 自我測驗 → 免費資源（首頁直接外連）→ 官方客服 → 本站設定；呈現與動態見 pass.css／pass.js
    時效規則沿用 v5 timed.js：
    - 活動過 end → 「現在」移除該則；入口鍵退為霧面「目前無進行中活動」，卡片改導向校長 IG；尚未開始則倒數到 start
    - 直播只取台北日期未過完的場次；只顯示日期與星期（不顯示時間），開播日當天顯示「今天開播」；全無 → 入口鍵顯示「即將公布」
    - PODCAST 無 latest 或標題為空 → 「現在」不顯示該則，追蹤動態只顯示節目
    v7：撕票後未登入者滑出儀式卡（測驗前登入），登入後直接作答、Web Audio 音效、事件追蹤（見 gate.js／sound.js／track.js）
    v8：進站開場儀式（intro.js／intro.css） */
-import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261228f';
-import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, liveMoreHTML, gcalUrl } from './live.js?v=20261228f';
-import { initQuiz } from './quiz.js?v=20261228f';
-import { initTickets } from './ticket.js?v=20261228f';
-import { loadConfig } from './config.js?v=20261228f';
-import { initSound, sfx } from './sound.js?v=20261228f';
-import { initTracking, track } from './track.js?v=20261228f';
-import { resume as resumeAuth, takeDeepLink, pendingLine, isInApp } from './auth.js?v=20261228f';
-import { initGate, errText } from './gate.js?v=20261228f';
-import { initIntro } from './intro.js?v=20261228f';
-import { initEnroll } from './enroll.js?v=20261228f';
-import { renderConsult } from './consult.js?v=20261228f';
-import { replay as replayIntro } from './intro.js?v=20261228f';
-import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261228f';
+import { $, $$, now, ts, tpe, pad, fmtDate, fmtHM, safeUrl, reduced, esc, getJSON, fallback, setInert } from './core.js?v=20261228g';
+import { upcomingLive, liveText, liveList, liveListKey, liveListHTML, liveMoreHTML, gcalUrl } from './live.js?v=20261228g';
+import { initQuiz } from './quiz.js?v=20261228g';
+import { initTickets } from './ticket.js?v=20261228g';
+import { loadConfig } from './config.js?v=20261228g';
+import { initSound, sfx } from './sound.js?v=20261228g';
+import { initTracking, track } from './track.js?v=20261228g';
+import { resume as resumeAuth, takeDeepLink, pendingLine, isInApp } from './auth.js?v=20261228g';
+import { initGate, errText } from './gate.js?v=20261228g';
+import { initIntro } from './intro.js?v=20261228g';
+import { initEnroll } from './enroll.js?v=20261228g';
+import { renderConsult } from './consult.js?v=20261228g';
+import { replay as replayIntro } from './intro.js?v=20261228g';
+import { initPass, popFrom, popClose, flashFree, inkAll } from './pass.js?v=20261228g';
 
 const root = document.documentElement;
 const FB = fallback();
@@ -345,7 +345,7 @@ async function start() {
   root.classList.add('ready', 'booted');
   const cfgP = loadConfig();
   initSound();
-  /* 開場儀式（intro.js）：重播前先收起卡片與測驗，通行證各段先全部印好（落位需要最終位置） */
+  /* 開場儀式（intro.js）：重播前先收起卡片與測驗，票面各段先全部印好（落位需要最終位置） */
   initIntro({ prepare: () => { closeSheet(true); const q = $('#quiz'); if (q && !q.hidden) $('#qz-close').click(); inkAll(); } });
   initPass();
   /* 本站設定：重看開場（intro.replay）＝回到開場畫面，按 ENTER 播放 */

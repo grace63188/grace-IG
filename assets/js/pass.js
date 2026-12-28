@@ -1,15 +1,15 @@
-/* B 通行證：首頁與面板的呈現層（不含資料、登入邏輯；追蹤只有加入主畫面的安裝結果）
-   - 進站印出：本裝置看過開場（data-intro="none"）時，通行證自出票口往下印出，各段依序「上墨」；捲動時每段在打孔線越過畫面時印出
+/* B 票面：首頁與面板的呈現層（不含資料、登入邏輯；追蹤只有加入主畫面的安裝結果）
+   - 進站印出：本裝置看過開場（data-intro="none"）時，票面自出票口往下印出，各段依序「上墨」；捲動時每段在打孔線越過畫面時印出
    - 按下：入口列在手指下方出現銅色聚光
    - 面板：手機自點按的入口抽出（transform-origin 對準點按處）、該列票根撕下、點按處一團柔光；關閉時收回該列、票根接回
    - 電腦版（≥768）面板為右側抽屜：CSS 滑入＋淡入，標題與內容依序浮現（drawerIn），不拖曳關閉
    - 先逛逛（測驗結果頁）：捲到免費資源並亮一下
    - 加入主畫面：瀏覽器提供安裝提示時「安裝 App」鈕，iOS 為分享 → 加入主畫面步驟，App 內建瀏覽器先引導用瀏覽器開啟；在主畫面 App 中開啟時隱藏入口
    只動 transform／opacity／filter；減少動態：不位移、不縮放，只淡入淡出 */
-import { $, $$, reduced, esc } from './core.js?v=20261228f';
-import { track } from './track.js?v=20261228f';
-import { isInApp, inAppName, platform, externalMode, browserUrl, markAppUrl } from './auth.js?v=20261228f';
-import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261228f';
+import { $, $$, reduced, esc } from './core.js?v=20261228g';
+import { track } from './track.js?v=20261228g';
+import { isInApp, inAppName, platform, externalMode, browserUrl, markAppUrl } from './auth.js?v=20261228g';
+import { MENU_ART, menuStep, OPEN_LBL, appInappTitle } from './gate.js?v=20261228g';
 
 const root = document.documentElement;
 const EO = 'cubic-bezier(.23,1,.32,1)', EI = 'cubic-bezier(.55,0,1,.45)';
@@ -95,7 +95,7 @@ export function inkAll() {
 function initInk() {
   if (root.getAttribute('data-intro') !== 'none' || reduced() || !('IntersectionObserver' in window)) { inkAll(); return; }
   root.classList.add('ink');
-  /* 通行證自出票口往下印出（只動 transform／opacity）；直播日期自模糊中定焦 */
+  /* 票面自出票口往下印出（只動 transform／opacity）；直播日期自模糊中定焦 */
   if (canAnimate()) {
     const paper = $('.pass-paper');
     if (paper) paper.animate([{ opacity: 0, transform: 'translateY(-36px) scaleY(.9)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });

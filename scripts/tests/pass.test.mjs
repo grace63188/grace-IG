@@ -1,4 +1,4 @@
-// B 通行證（全站換裝）：首頁六組、入口代號、開場落位目標、動態只用 transform／opacity／filter（不需瀏覽器）
+// B 票面（全站換裝）：首頁六組、入口代號、開場落位目標、動態只用 transform／opacity／filter（不需瀏覽器）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

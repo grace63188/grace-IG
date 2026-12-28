@@ -9,7 +9,6 @@
    ========================================================= */
 
 .bp-c3{display:contents}
-.bp-seat{display:none}
 
 @media (min-width:768px){
   /* ---------- 版面：2×2 ---------- */
@@ -73,11 +72,10 @@
   .bp-acad::before,.bp-c3::before,#pass > .ps-code::before{top:-11px;bottom:auto}
   .bp-acad::after,.bp-c3::after,#pass > .ps-code::after{top:auto;bottom:-11px}
 
-  /* 票根：直式條碼＋通行證 */
+  /* 票根：直式條碼＋學院名 */
   #pass > .ps-code{position:relative;border-top:0;border-left:2px dotted var(--perf);margin:0;padding:30px 0 28px;flex-direction:column;justify-content:space-between;align-items:center;gap:18px}
   #pass > .ps-code .ps-bars{width:30px;height:min(230px,40%);background:repeating-linear-gradient(180deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 13px,transparent 13px 15px)}
   #pass > .ps-code > span.en{writing-mode:vertical-rl;letter-spacing:.42em}
-  .bp-seat{display:block;writing-mode:vertical-rl;font-size:12px;letter-spacing:.5em;color:var(--ink-3)}
 
   .ps-after{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px;padding:30px 14px 0}
   .ps-util{justify-content:flex-end;margin:0 -6px 0 0;padding-bottom:22px}

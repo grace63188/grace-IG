@@ -1,7 +1,7 @@
 // 電腦版：登機證排版（desk.css）——分段結構、斷點、手機版不受影響、抽屜面板、測驗橫式卡（不需瀏覽器；畫面由 Playwright 另外比對）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const html = read('index.html');
@@ -30,19 +30,19 @@ test('desk.css 最後載入、帶同一版本', () => {
   assert.equal(links.at(-1)[2], V);
 });
 
-test('結構：學院入口標 bp-acad；自我測驗＋（打孔線）＋免費資源包在 bp-c3；條碼票根有「通行證」字樣', () => {
+test('結構：學院入口標 bp-acad；自我測驗＋（打孔線）＋免費資源包在 bp-c3；條碼票根只有條碼與學院名（不出現「通行證」「PASS」字樣）', () => {
   assert.match(home, /<section class="ps-sec bp-acad" aria-labelledby="g-acad">/);
   const c3 = home.slice(home.indexOf('<div class="bp-c3">'), home.indexOf('</main>'));
   assert.ok(c3.length > 0);
   const order = ['id="g-quiz"', 'class="ps-perf"', 'id="g-free"'].map((s) => c3.indexOf(s));
   assert.ok(order.every((p) => p > 0) && order[0] < order[1] && order[1] < order[2], order.join());
-  assert.match(home, /<p class="ps-code" aria-hidden="true"[^>]*><span class="bp-seat">通行證<\/span><i class="ps-bars"><\/i>/);
+  assert.match(home, /<p class="ps-code" aria-hidden="true"[^>]*><i class="ps-bars"><\/i><span class="en">G\.R\.A\.C\.E ACADEMY<\/span><\/p>/);
   /* 手機版的打孔線一條都沒少：近期｜學院入口｜自我測驗｜免費資源｜條碼 */
   assert.equal((home.match(/<i class="ps-perf" aria-hidden="true" data-rest><\/i>/g) || []).length, 4);
 });
 
-test('手機版不受影響：<768 只有兩條規則（分段容器不參與排版、票根字樣不顯示）', () => {
-  assert.equal(top, '.bp-c3{display:contents}\n.bp-seat{display:none}');
+test('手機版不受影響：<768 只有一條規則（分段容器不參與排版）', () => {
+  assert.equal(top, '.bp-c3{display:contents}');
   for (const b of blocks(css)) assert.match(b.q, /min-width:(768|1024|1200)px/, b.q);
 });
 
@@ -52,7 +52,7 @@ test('斷點：768–1199 為 2×2；≥1200 為四段橫向登機證', () => {
   const m1200 = b.filter((x) => x.q === '(min-width:1200px)').map((x) => x.body).join('');
   assert.match(m768, /grid-template-areas:"mast acad" "near acad" "c3 c3" "code code"/);
   assert.match(m1200, /grid-template-areas:"mast acad c3 code" "near acad c3 code"/);
-  assert.match(m1200, /\.bp-seat\{display:block;writing-mode:vertical-rl/);
+  assert.match(m1200, /#pass > \.ps-code > span\.en\{writing-mode:vertical-rl/);
 });
 
 test('官方客服、本站設定在電腦版照常出現（票身下方一列），入口代號不變；隱私權政策只在登入卡', () => {
@@ -102,4 +102,17 @@ test('動態只用 transform／opacity／filter；減少動態不另加位移；
   assert.match(css, /@media \(prefers-reduced-motion:no-preference\)\{\n\s+\.rite\.enter\{animation:dk-rite-in/);
   assert.match(read('assets/css/pass.css'), /\.sheet,\.sheet-layer\.on \.sheet\{transform:var\(--base\)!important;transition:opacity 200ms linear!important;animation:none!important\}/);
   for (const f of ['assets/css/desk.css', 'assets/js/pass.js', 'index.html']) assert.doesNotMatch(read(f), /\p{Extended_Pictographic}/u, f);
+});
+
+test('用語：使用者看得到的檔案不出現「通行證」，也沒有獨立的「PASS」字樣', () => {
+  const files = ['index.html', 'privacy.html', 'offline.html', 'manifest.webmanifest', 'sw.js',
+    ...['js', 'css'].flatMap((d) => readdirSync(new URL(`../../assets/${d}/`, import.meta.url)).map((f) => `assets/${d}/${f}`))];
+  for (const f of files) {
+    const src = read(f);
+    assert.doesNotMatch(src, /\u901a\u884c\u8b49/, f);
+    assert.doesNotMatch(src, />\s*PASS\s*</, f);
+    assert.doesNotMatch(src, /content:\s*["']PASS["']/i, f);
+  }
+  assert.match(html, /<meta property="og:image:alt" content="校長IG中心 G\.R\.A\.C\.E">/);
+  assert.match(html, /<meta name="twitter:image:alt" content="校長IG中心 G\.R\.A\.C\.E">/);
 });
